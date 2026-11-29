@@ -32,6 +32,8 @@ export const EXPERIENCE = [
     summary: "Making Typesense faster to adopt for developers and easier to discover and use through AI agents.",
     highlights: [
       "Reduce time to first search with CLI tooling such as create-typesense-app.",
+      "Work on the official Typesense CLI in Golang, improving human and agentic developer experience.",
+      "Produce high-quality technical content backed by benchmarks, tutorials, and guides for developers and AI agents.",
       "Improve Typesense's agentic SEO and developer experience with polished skills and plugins for agentic harnesses, while representing Typesense at developer conferences across India.",
     ],
     technologies: ["Typesense", "CLI", "Agentic SEO", "Developer Tooling"],

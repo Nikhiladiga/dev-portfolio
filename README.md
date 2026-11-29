@@ -21,7 +21,7 @@
 
 ## About me
 
-I'm **Nikhil Adiga**, a software engineer with 6+ years of experience shipping full-stack products, backend systems, and developer tooling. I work as a **Developer Experience Engineer** at **[Typesense](https://typesense.org)**. Before that I was a Senior Software Engineer at **Vinyl Equity**, Lead Software Engineer at **Sclera**, and Senior Software Engineer at **Access Research Labs**.
+I'm **Nikhil Adiga**, a software engineer with 6+ years of experience shipping full-stack products, backend systems, and developer tooling. I work as a **Developer Experience Engineer** at **[Typesense](https://typesense.org)**. Before that I was a Senior Software Engineer at **Vinyl Equity** (now part of Morgan Stanley), Lead Software Engineer at **Sclera**, and Senior Software Engineer at **Access Research Labs**.
 
 My work centres on:
 

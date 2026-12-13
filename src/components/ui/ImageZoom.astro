@@ -1,0 +1,129 @@
+---
+// Medium-style image zoom for article images. Clicking an image (or pressing
+// Enter/Space on it) grows a copy of it from where it sits to fit the window.
+// Click anywhere, press Escape or scroll to shrink it back.
+interface Props {
+  /** Images matching this selector become zoomable. */
+  selector?: string;
+}
+
+const { selector = ".article-body img, .article-cover img" } = Astro.props;
+---
+
+<image-zoom data-selector={selector}></image-zoom>
+
+<script>
+  const MARGIN = 24;
+  const SCROLL_TO_CLOSE = 40;
+  const FALLBACK_MS = 400;
+
+  class ImageZoom extends HTMLElement {
+    private open?: {
+      source: HTMLImageElement;
+      overlay: HTMLButtonElement;
+      clone: HTMLImageElement;
+      scrollY: number;
+    };
+
+    connectedCallback() {
+      const selector = this.dataset.selector ?? "";
+      for (const image of document.querySelectorAll<HTMLImageElement>(selector)) {
+        if (image.closest("a")) continue;
+        image.dataset.zoomable = "";
+        image.tabIndex = 0;
+        image.setAttribute("role", "button");
+        image.setAttribute(
+          "aria-label",
+          image.alt ? `Enlarge image: ${image.alt}` : "Enlarge image",
+        );
+        image.addEventListener("click", () => this.zoom(image));
+        image.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            this.zoom(image);
+          }
+        });
+      }
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") this.close();
+      });
+      window.addEventListener("scroll", () => {
+        if (this.open && Math.abs(window.scrollY - this.open.scrollY) > SCROLL_TO_CLOSE) {
+          this.close();
+        }
+      }, { passive: true });
+      window.addEventListener("resize", () => this.close());
+    }
+
+    private zoom(source: HTMLImageElement) {
+      if (this.open) return;
+      const rect = source.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      // A full-window button: clicking anywhere or pressing Enter closes it.
+      const overlay = document.createElement("button");
+      overlay.type = "button";
+      overlay.className = "image-zoom-overlay";
+      overlay.setAttribute("aria-label", "Close enlarged image");
+
+      const clone = document.createElement("img");
+      clone.src = source.currentSrc || source.src;
+      clone.alt = source.alt;
+      clone.className = "image-zoom-clone";
+      Object.assign(clone.style, {
+        top: `${rect.top}px`,
+        left: `${rect.left}px`,
+        width: `${rect.width}px`,
+        height: `${rect.height}px`,
+      });
+      overlay.append(clone);
+      overlay.addEventListener("click", () => this.close());
+      document.body.append(overlay);
+
+      // Fit the window without enlarging past the image's own resolution,
+      // unless it is already shown larger than that.
+      const viewportWidth = document.documentElement.clientWidth;
+      const viewportHeight = window.innerHeight;
+      const maxWidth = Math.max(source.naturalWidth, rect.width);
+      const scale = Math.min(
+        (viewportWidth - MARGIN * 2) / rect.width,
+        (viewportHeight - MARGIN * 2) / rect.height,
+        maxWidth / rect.width,
+      );
+      const x = (viewportWidth - rect.width * scale) / 2 - rect.left;
+      const y = (viewportHeight - rect.height * scale) / 2 - rect.top;
+
+      source.style.visibility = "hidden";
+      this.open = { source, overlay, clone, scrollY: window.scrollY };
+
+      // Start from the image's own place, then animate on the next frame.
+      requestAnimationFrame(() => {
+        overlay.classList.add("is-open");
+        clone.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+      });
+      overlay.focus({ preventScroll: true });
+    }
+
+    private close() {
+      if (!this.open) return;
+      const { source, overlay, clone } = this.open;
+      this.open = undefined;
+      overlay.classList.remove("is-open");
+      clone.style.transform = "";
+
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        source.style.visibility = "";
+        overlay.remove();
+        source.focus({ preventScroll: true });
+      };
+      clone.addEventListener("transitionend", finish, { once: true });
+      // transitionend never fires when nothing moved (or motion is reduced).
+      window.setTimeout(finish, FALLBACK_MS);
+    }
+  }
+
+  customElements.define("image-zoom", ImageZoom);
+</script>

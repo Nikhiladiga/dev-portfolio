@@ -1,0 +1,203 @@
+---
+import { getImage, Image } from "astro:assets";
+import { render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ArticleNav from "../../components/sections/ArticleNav.astro";
+import Footer from "../../components/sections/Footer.astro";
+import ExternalLinkIcon from "../../components/ui/ExternalLinkIcon.astro";
+import CodeCopy from "../../components/ui/CodeCopy.astro";
+import ImageZoom from "../../components/ui/ImageZoom.astro";
+import { PROFILE } from "../../data/profile";
+import { getPublishedPosts, type Post } from "../../lib/posts";
+import { absoluteUrl } from "../../lib/site";
+import { minutesToRead, postPath } from "../../lib/writing";
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      // Newest first, so the next-newer post is at index - 1.
+      newer: posts[index - 1],
+      older: posts[index + 1],
+    },
+  }));
+}
+
+interface Props {
+  post: Post;
+  newer?: Post;
+  older?: Post;
+}
+
+const { post, newer, older } = Astro.props;
+const { data } = post;
+const { Content } = await render(post);
+const site = Astro.site ?? new URL("https://nikhiladiga.in");
+const url = absoluteUrl(postPath(post.id), site);
+const minutes = minutesToRead(post.body ?? "");
+const formatDate = (date: Date) =>
+  new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(date);
+
+// Social cards want a fixed-size raster, whatever the cover's format.
+const socialCover = data.cover
+  ? await getImage({ src: data.cover, width: 1200, height: 630, fit: "cover", format: "jpeg" })
+  : undefined;
+const image = socialCover
+  ? {
+      src: socialCover.src,
+      alt: data.coverAlt || data.title,
+      width: 1200,
+      height: 630,
+    }
+  : undefined;
+
+const structuredData = [
+  {
+    "@type": "BlogPosting",
+    "@id": `${url}#article`,
+    headline: data.title,
+    description: data.description,
+    url,
+    mainEntityOfPage: url,
+    datePublished: data.pubDate.toISOString(),
+    dateModified: (data.updatedDate ?? data.pubDate).toISOString(),
+    author: { "@id": absoluteUrl("/#person", site) },
+    publisher: { "@id": absoluteUrl("/#person", site) },
+    isPartOf: { "@id": absoluteUrl("/#website", site) },
+    keywords: data.tags,
+    wordCount: (post.body ?? "").split(/\s+/).filter(Boolean).length,
+    timeRequired: `PT${minutes}M`,
+    ...(image ? { image: new URL(image.src, site).href } : {}),
+    ...(data.mediumUrl ? { sameAs: [data.mediumUrl] } : {}),
+  },
+  {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: site.href },
+      { "@type": "ListItem", position: 2, name: "Writing", item: absoluteUrl("/articles/", site) },
+      { "@type": "ListItem", position: 3, name: data.title, item: url },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={`${data.title} — ${PROFILE.name}`}
+  description={data.description}
+  {image}
+  article={{
+    publishedTime: data.pubDate,
+    modifiedTime: data.updatedDate,
+    tags: data.tags,
+    structuredData,
+  }}
+>
+  <ArticleNav profile={PROFILE} />
+  <main>
+    <article class="pb-20 pt-12 sm:pt-20" aria-labelledby="article-title">
+      <header class="article-column">
+        {data.tags.length > 0 && (
+          <p class="font-mono text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">
+            {data.tags.map((tag, index) => <>{index > 0 && <span aria-hidden="true"> / </span>}<span>{tag}</span></>)}
+          </p>
+        )}
+        <h1 id="article-title" class="mt-4 font-head text-[clamp(2.25rem,6vw,3.5rem)] font-bold leading-[1.05] tracking-[-0.03em]">
+          {data.title}
+        </h1>
+        <p class="mt-5 text-xl leading-snug text-muted-foreground sm:text-2xl">{data.description}</p>
+
+        <div class="mt-8 flex items-center gap-4 border-y-[length:var(--border-width)] border-border py-4">
+          <img
+            src="/nikhil-avatar.webp"
+            alt=""
+            width="48"
+            height="48"
+            class="size-12 shrink-0 border-[length:var(--border-width)] border-border bg-primary object-cover"
+          />
+          <div class="min-w-0 leading-tight">
+            <a href="/" class="inline-flex min-h-0 font-head font-bold underline-offset-4 hover:underline">{PROFILE.name}</a>
+            <p class="mt-1 font-mono text-xs uppercase text-muted-foreground">
+              <span>{minutes} min read</span>
+              <span aria-hidden="true"> · </span>
+              <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+              {data.updatedDate && (
+                <>
+                  <span aria-hidden="true"> · </span>
+                  <span>Updated <time datetime={data.updatedDate.toISOString()}>{formatDate(data.updatedDate)}</time></span>
+                </>
+              )}
+            </p>
+          </div>
+        </div>
+      </header>
+
+      {data.cover && (
+        <figure class="article-cover">
+          <Image
+            src={data.cover}
+            widths={[700, 1050, 1400]}
+            sizes="(min-width: 50rem) 48rem, 100vw"
+            alt={data.coverAlt ?? ""}
+            loading="eager"
+            fetchpriority="high"
+          />
+        </figure>
+      )}
+
+      <div class="article-column article-body">
+        <Content />
+      </div>
+
+      <footer class="article-column mt-16">
+        {data.tags.length > 0 && (
+          <ul class="flex flex-wrap gap-2" aria-label="Topics">
+            {data.tags.map((tag) => (
+              <li class="border-[length:var(--border-width)] border-border bg-muted px-3 py-1 font-mono text-xs font-bold uppercase">{tag}</li>
+            ))}
+          </ul>
+        )}
+
+        <section aria-labelledby="author-title" class="mt-10 border-[length:var(--border-width)] border-border bg-card p-6 shadow-md">
+          <div class="flex items-center gap-4">
+            <img src="/nikhil-avatar.webp" alt="" width="64" height="64" class="size-16 shrink-0 border-[length:var(--border-width)] border-border bg-primary object-cover" />
+            <div>
+              <p class="font-mono text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">Written by</p>
+              <h2 id="author-title" class="font-head text-2xl font-bold">{PROFILE.name}</h2>
+            </div>
+          </div>
+          <p class="mt-4 text-lg">{PROFILE.statement}</p>
+          <div class="mt-4 flex flex-wrap gap-x-5 gap-y-1 font-head font-bold">
+            <a href="/" class="inline-flex items-center underline decoration-2 underline-offset-4 hover:bg-muted">Portfolio</a>
+            <a href={PROFILE.links.github} target="_blank" rel="noreferrer" class="inline-flex items-center gap-1 underline decoration-2 underline-offset-4 hover:bg-muted">GitHub <ExternalLinkIcon /></a>
+            <a href={PROFILE.links.linkedin} target="_blank" rel="noreferrer" class="inline-flex items-center gap-1 underline decoration-2 underline-offset-4 hover:bg-muted">LinkedIn <ExternalLinkIcon /></a>
+            {data.mediumUrl && (
+              <a href={data.mediumUrl} target="_blank" rel="noreferrer" class="inline-flex items-center gap-1 underline decoration-2 underline-offset-4 hover:bg-muted">Also on Medium <ExternalLinkIcon /></a>
+            )}
+          </div>
+        </section>
+
+        {(newer || older) && (
+          <nav aria-label="More writing" class="mt-10 grid gap-4 sm:grid-cols-2">
+            {older && (
+              <a href={postPath(older.id)} class="group block border-[length:var(--border-width)] border-border p-5 transition-colors hover:bg-muted">
+                <span class="font-mono text-xs font-bold uppercase text-muted-foreground">← Older</span>
+                <span class="mt-2 block font-head text-lg font-bold leading-tight">{older.data.title}</span>
+              </a>
+            )}
+            {newer && (
+              <a href={postPath(newer.id)} class="group block border-[length:var(--border-width)] border-border p-5 text-right transition-colors hover:bg-muted sm:col-start-2">
+                <span class="font-mono text-xs font-bold uppercase text-muted-foreground">Newer →</span>
+                <span class="mt-2 block font-head text-lg font-bold leading-tight">{newer.data.title}</span>
+              </a>
+            )}
+          </nav>
+        )}
+      </footer>
+    </article>
+  </main>
+  <Footer profile={PROFILE} topHref="#top" />
+  <ImageZoom />
+  <CodeCopy />
+</BaseLayout>

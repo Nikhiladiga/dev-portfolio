@@ -1,0 +1,28 @@
+---
+import type { PROFILE } from "../../data/profile";
+import ThemeToggle from "../ui/ThemeToggle.astro";
+
+interface Props {
+  profile: typeof PROFILE;
+}
+
+const { profile } = Astro.props;
+---
+
+<header id="top" class="sticky top-0 z-40 border-b-[length:var(--border-width)] border-border bg-background/95 backdrop-blur-sm">
+  <nav class="site-container flex items-center gap-x-3 py-3" aria-label="Primary navigation">
+    <a
+      href="/"
+      class="flex min-h-11 shrink-0 items-center border-[length:var(--border-width)] border-border bg-primary px-3 font-display text-xl leading-none text-primary-foreground shadow-sm transition-transform hover:-translate-y-0.5"
+      aria-label={`NA — ${profile.name}, home`}
+    >
+      NA<span class="sr-only"> — {profile.name}</span>
+    </a>
+    <div class="flex flex-1 flex-wrap items-center gap-x-1">
+      <a href="/" class="min-h-11 px-2 py-2 font-head text-sm font-bold underline-offset-4 hover:bg-muted hover:underline">Home</a>
+      <a href="/articles/" class="min-h-11 px-2 py-2 font-head text-sm font-bold underline-offset-4 hover:bg-muted hover:underline">Writing</a>
+    </div>
+    <ThemeToggle />
+  </nav>
+  <div class="reading-progress" aria-hidden="true"></div>
+</header>

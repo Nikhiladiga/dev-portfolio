@@ -1,7 +1,8 @@
 import { defineCollection } from "astro:content";
-import { file } from "astro/loaders";
+import { file, glob } from "astro/loaders";
 import {
   articleSchema,
+  createPostSchema,
   githubSnapshotSchema,
   ossSchema,
   patentSchema,
@@ -33,4 +34,14 @@ const github = defineCollection({
   schema: githubSnapshotSchema,
 });
 
-export const collections = { projects, oss, patents, articles, github };
+// Markdown articles published on this site. Files starting with "_" (such as
+// the template) are ignored.
+const posts = defineCollection({
+  loader: glob({
+    pattern: ["**/*.md", "!**/_*.md"],
+    base: "./src/content/posts",
+  }),
+  schema: ({ image }) => createPostSchema(image),
+});
+
+export const collections = { projects, oss, patents, articles, github, posts };

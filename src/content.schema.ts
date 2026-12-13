@@ -46,3 +46,26 @@ export const articleSchema = z.object({
   tags: z.array(z.string().min(1)).default([]),
   readingMinutes: z.number().int().positive().optional(),
 });
+
+/**
+ * Frontmatter for a Markdown post in `src/content/posts/`. `image` is Astro's
+ * image() schema helper, so covers are optimised like any other local image.
+ */
+export function createPostSchema<Image extends z.ZodType>(image: () => Image) {
+  return z
+    .object({
+      title: z.string().min(1).max(120),
+      description: z.string().min(1).max(200),
+      pubDate: z.coerce.date(),
+      updatedDate: z.coerce.date().optional(),
+      tags: z.array(z.string().min(1)).max(6).default([]),
+      cover: image().optional(),
+      coverAlt: z.string().optional(),
+      draft: z.boolean().default(false),
+      mediumUrl: httpsUrl.optional(),
+    })
+    .refine((post) => !post.cover || post.coverAlt !== undefined, {
+      message: "Give coverAlt alongside cover (an empty string marks it decorative)",
+      path: ["coverAlt"],
+    });
+}

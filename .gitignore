@@ -14,8 +14,6 @@ dist-ssr
 .wrangler/
 .codex/
 .serena/
-playwright-report/
-test-results/
 *.local
 
 # Editor directories and files

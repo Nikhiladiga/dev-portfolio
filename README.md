@@ -65,8 +65,6 @@ Articles live on this site as Markdown and are syndicated to Medium, so the site
 3. Write the body in Markdown. Use `##` and `###` for headings. An italic line straight after an image becomes its caption. Give code fences a language for syntax highlighting.
 4. Publish on the site first. Then bring the post into Medium with **Import a story** (medium.com/p/import), which sets Medium's canonical link to this site, and add the Medium URL to `mediumUrl`.
 
-`npm run content:import-medium` copies Medium stories into `src/content/posts/`, images included. On its own it reads the RSS feed, which only has the latest 10 stories. For older stories, open each one in your browser, save it with **Save Page As**, and run `npm run content:import-medium -- --saved path/to/folder`. A saved page carries the full story, including tags, inline code and code-block languages. You can also import everything from Medium's data export (Settings → Security and apps → Download your information) with `npm run content:import-medium -- --export path/to/medium-export.zip`. Drafts and responses are skipped, and so are posts that already exist, unless you pass `--force`. Review each imported post: the feed drops inline code formatting, the export has no tags, and embeds the export can't resolve are marked `TODO`.
-
 ## Connect
 
 - 🌐 Website: [nikhiladiga.in](https://nikhiladiga.in)

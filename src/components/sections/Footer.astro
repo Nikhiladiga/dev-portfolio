@@ -5,9 +5,11 @@ import ExternalLinkIcon from "../ui/ExternalLinkIcon.astro";
 
 interface Props {
   profile: typeof PROFILE;
+  /** Where "Back to top" points; the id of the page's first landmark. */
+  topHref?: string;
 }
 
-const { profile } = Astro.props;
+const { profile, topHref = "#home" } = Astro.props;
 const year = new Date().getUTCFullYear();
 const links = [
   { label: "GitHub", href: profile.links.github },
@@ -37,7 +39,7 @@ const links = [
 
     <div class="mt-14 flex flex-wrap items-center justify-between gap-5 border-t-[length:var(--border-width)] border-black pt-5 font-mono text-xs font-bold uppercase">
       <p>© {year} {profile.name}. Built with Astro.</p>
-      <a href="#home" class="min-h-11 py-3 underline decoration-2 underline-offset-4">Back to top ↑</a>
+      <a href={topHref} class="min-h-11 py-3 underline decoration-2 underline-offset-4">Back to top ↑</a>
     </div>
   </div>
 </footer>

@@ -1,6 +1,6 @@
 import { readFileSync, statSync } from "node:fs";
 import { load, type CheerioAPI } from "cheerio";
-import { beforeAll, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { buildSite } from "../helpers/build-site";
 
 let html: string;
@@ -59,17 +59,17 @@ it("emits a complete semantic portfolio shell", () => {
   expect(html).toContain("US20240430231A1");
   expect(html).toContain("create-typesense-app");
   expect(html).toContain("webkitgtk-kiosk-app");
-  expect(
-    $("#writing ol a")
-      .map((_index, node) => $(node).attr("href"))
-      .get(),
-  ).toEqual(articleSnapshot.map(({ url }) => url));
-  for (const { title } of articleSnapshot) {
-    expect($("#writing").text()).toContain(title);
+  const writingLinks = $("#writing ol a")
+    .map((_index, node) => $(node).attr("href"))
+    .get();
+  expect(writingLinks).toHaveLength(6);
+  for (const href of writingLinks) {
+    expect(href).toMatch(/^\/articles\/[a-z0-9-]+\/$/);
+    expect(statSync(`dist${href}index.html`).isFile()).toBe(true);
   }
-  expect($("#writing a").last().attr("href")).toBe(
-    "https://nikhiladigaz.medium.com",
-  );
+  expect($("#writing ol a[target]")).toHaveLength(0);
+  expect($("#writing").text()).toContain(articleSnapshot[0].title);
+  expect($("#writing a").last().attr("href")).toBe("/articles/");
   expect($("#writing a").last().text()).toContain("See all articles");
 });
 
@@ -205,4 +205,88 @@ it("ships a native theme control without framework islands", () => {
   expect($("[data-theme-toggle]")).toHaveLength(1);
   expect($("canvas")).toHaveLength(0);
   expect(html).not.toContain("three");
+});
+
+describe("articles published on this site", () => {
+  const slug = "goodbye-docker";
+  let article: CheerioAPI;
+
+  beforeAll(() => {
+    article = load(readFileSync(`dist/articles/${slug}/index.html`, "utf8"));
+  });
+
+  it("lists every post on the writing index, newest first", () => {
+    const index = load(readFileSync("dist/articles/index.html", "utf8"));
+    expect(index("h1").text()).toBe("Writing");
+    const links = index("main ol a")
+      .map((_index, node) => index(node).attr("href"))
+      .get();
+    expect(links).toContain(`/articles/${slug}/`);
+    const dates = index("main ol time")
+      .map((_index, node) => Date.parse(index(node).attr("datetime")!))
+      .get();
+    expect(dates).toEqual([...dates].sort((left, right) => right - left));
+  });
+
+  it("is its own canonical page with article metadata", () => {
+    const url = `https://nikhiladiga.in/articles/${slug}/`;
+    expect(article('link[rel="canonical"]').attr("href")).toBe(url);
+    expect(article('meta[property="og:url"]').attr("content")).toBe(url);
+    expect(article('meta[property="og:type"]').attr("content")).toBe("article");
+    expect(article('meta[property="og:image"]').attr("content")).toMatch(
+      /^https:\/\/nikhiladiga\.in\/_astro\/.+\.jpe?g$/,
+    );
+    expect(article('meta[property="article:published_time"]').attr("content")).toBe(
+      "2026-07-03T00:00:00.000Z",
+    );
+    expect(readFileSync("dist/sitemap-0.xml", "utf8")).toContain(`<loc>${url}</loc>`);
+    expect(readFileSync("dist/rss.xml", "utf8")).toContain(`<link>${url}</link>`);
+
+    const graph = (
+      JSON.parse(article('script[type="application/ld+json"]').text()) as {
+        "@graph": Array<Record<string, unknown>>;
+      }
+    )["@graph"];
+    const posting = graph.find((node) => node["@type"] === "BlogPosting");
+    expect(posting).toMatchObject({
+      headline: "Goodbye Docker*",
+      url,
+      author: { "@id": "https://nikhiladiga.in/#person" },
+      sameAs: ["https://nikhiladigaz.medium.com/goodbye-docker-c70415a4b144"],
+    });
+    expect(graph.map((node) => node["@type"])).toContain("BreadcrumbList");
+  });
+
+  it("renders the post as a readable article", () => {
+    expect(article("h1")).toHaveLength(1);
+    expect(article("h1").text().trim()).toBe("Goodbye Docker*");
+    expect(article("main article .article-body h2, main article .article-body h3").length).toBeGreaterThan(0);
+    const codeBlocks = article(".article-body pre.astro-code");
+    expect(codeBlocks.length).toBeGreaterThan(0);
+    // Every code block sits under a bar with its language and a Copy button.
+    codeBlocks.each((_index, node) => {
+      const wrapper = article(node).parent(".code-block");
+      expect(wrapper).toHaveLength(1);
+      expect(wrapper.children().first().is(".code-block-bar")).toBe(true);
+      expect(wrapper.find("button[data-copy-code]")).toHaveLength(1);
+    });
+    expect(article(".code-block-language").first().text()).toBe("Shell");
+    // Images are optimised locally rather than hot-linked from Medium.
+    const images = article(".article-body img");
+    expect(images.length).toBeGreaterThan(0);
+    images.each((_index, node) => {
+      expect(article(node).attr("src")).toMatch(/^\/_astro\//);
+    });
+    expect(article(".article-body p:has(> img) > em").first().text()).toContain(
+      "Docker Desktop destroying my RAM",
+    );
+    expect(article('a[href="https://nikhiladigaz.medium.com/goodbye-docker-c70415a4b144"]').text()).toContain(
+      "Also on Medium",
+    );
+  });
+
+  it("leaves drafts and the template out of the build", () => {
+    expect(() => statSync("dist/articles/_template/index.html")).toThrow();
+    expect(readFileSync("dist/sitemap-0.xml", "utf8")).not.toContain("_template");
+  });
 });

@@ -1,0 +1,81 @@
+---
+// Light/dark switch: an icon-only button showing the theme it switches to
+// (moon → dark, sun → light), named for screen readers and in its tooltip.
+// The initial theme is set inline in BaseLayout before first paint; this
+// keeps the button and the stored preference in step.
+---
+
+<button
+  type="button"
+  class="icon-button"
+  aria-label="Switch theme"
+  title="Switch theme"
+  data-theme-toggle
+>
+  <svg
+    data-theme-icon="dark"
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    class="size-5"
+    aria-hidden="true"
+  >
+    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+  </svg>
+  <svg
+    data-theme-icon="light"
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    class="size-5"
+    aria-hidden="true"
+    style="display: none"
+  >
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+  </svg>
+</button>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>(
+    "[data-theme-toggle]",
+  );
+
+  function setButtonState(theme: "light" | "dark") {
+    if (!button) return;
+    const nextTheme = theme === "light" ? "dark" : "light";
+    button.dataset.currentTheme = theme;
+    button.setAttribute("aria-label", `Switch to ${nextTheme} theme`);
+    button.title = `Switch to ${nextTheme} theme`;
+    button.querySelectorAll<SVGElement>("[data-theme-icon]").forEach((icon) => {
+      icon.style.display = icon.dataset.themeIcon === nextTheme ? "" : "none";
+    });
+  }
+
+  if (button) {
+    const initialTheme =
+      document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    setButtonState(initialTheme);
+
+    button.addEventListener("click", () => {
+      const currentTheme =
+        document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+      const nextTheme = currentTheme === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = nextTheme;
+      setButtonState(nextTheme);
+      try {
+        localStorage.setItem("portfolio-theme", nextTheme);
+      } catch {
+        // The visual preference still applies to the current page.
+      }
+    });
+  }
+</script>

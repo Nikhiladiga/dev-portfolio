@@ -5,6 +5,8 @@
 @import "@fontsource/space-grotesk/latin-700.css";
 @import "@fontsource/space-mono/latin-400.css";
 @import "@fontsource/space-mono/latin-700.css";
+@import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+@import "@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css";
 
 :root,
 :root[data-theme="light"] {
@@ -183,4 +185,597 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+/* ---------------------------------------------------------------------------
+ * Articles (src/pages/articles/[slug].astro)
+ * Medium-style reading column: Atkinson Hyperlegible Next for the body, with
+ * headings and chrome in the site's own type and borders.
+ * ------------------------------------------------------------------------ */
+
+/* One column for everything in an article: text, images, code and tables all
+ * share this width, so nothing sticks out past the text. */
+.article-column,
+.article-cover {
+  width: min(100% - 2rem, 48rem);
+  margin-inline: auto;
+}
+
+.article-cover {
+  margin-top: 2.5rem;
+}
+
+/* Images keep their shape, never exceed the column, and stay within about one
+ * screen in height so tall screenshots don't take over. Clicking one zooms it
+ * to full size (ImageZoom). */
+.article-cover img,
+.article-body img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(75vh, 40rem);
+  margin-inline: auto;
+  border: var(--border-width) solid var(--line);
+}
+
+.article-cover img {
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--shadow);
+}
+
+.article-body {
+  margin-top: 3rem;
+  font-family: "Atkinson Hyperlegible Next Variable", "Space Grotesk", sans-serif;
+  font-size: 1.1875rem;
+  line-height: 1.75;
+}
+
+.article-body > * + * {
+  margin-top: 1.5em;
+}
+
+.article-body :where(p, ul, ol, blockquote, pre, figure, table, iframe) {
+  margin-bottom: 0;
+}
+
+.article-body :where(h2, h3, h4) {
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  scroll-margin-top: 6rem;
+}
+
+.article-body h2 {
+  margin-top: 2.2em;
+  font-size: 1.75rem;
+}
+
+.article-body h3 {
+  margin-top: 1.9em;
+  font-size: 1.375rem;
+}
+
+.article-body :where(h2, h3) + * {
+  margin-top: 0.6em;
+}
+
+.article-body a {
+  min-height: 0;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.article-body a:hover {
+  background: var(--a1);
+  color: var(--on-a1);
+  text-decoration-thickness: 2px;
+}
+
+.article-body :where(ul, ol) {
+  padding-left: 1.5em;
+}
+
+.article-body ul {
+  list-style: disc;
+}
+
+.article-body ol {
+  list-style: decimal;
+}
+
+.article-body li + li {
+  margin-top: 0.5em;
+}
+
+.article-body li::marker {
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 700;
+}
+
+.article-body blockquote {
+  margin-inline: 0;
+  padding-left: 1.25em;
+  border-left: var(--border-width) solid var(--line);
+  font-style: italic;
+}
+
+.article-body hr {
+  margin-block: 3em;
+  border: 0;
+  text-align: center;
+}
+
+.article-body hr::before {
+  content: "···";
+  font-size: 1.5em;
+  letter-spacing: 0.6em;
+}
+
+.article-body :not(pre) > code {
+  padding: 0.1em 0.35em;
+  background: var(--a4);
+  font-family: "Space Mono", monospace;
+  font-size: 0.8em;
+}
+
+.article-body pre {
+  overflow-x: auto;
+  padding: 1.25rem;
+  border: var(--border-width) solid var(--line);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--shadow);
+  font-family: "Space Mono", monospace;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+.article-body pre code {
+  overflow-wrap: normal;
+}
+
+/* Code blocks: a bar with the language and a Copy button sits on top
+ * (src/lib/markdown/code-block.mjs); the border and shadow move to the
+ * wrapper so bar and code read as one box. */
+.article-body .code-block {
+  border: var(--border-width) solid var(--line);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--shadow);
+}
+
+.article-body .code-block pre {
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.code-block-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.25rem 0.375rem 0.25rem 1.25rem;
+  border-bottom: var(--border-width) solid var(--line);
+  background: var(--a4);
+  color: var(--ink);
+  font-family: "Space Mono", monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.code-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  border: 2px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--shadow);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.code-copy:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--shadow);
+}
+
+.code-copy:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.code-copy[data-copied] {
+  background: var(--a1);
+  color: var(--on-a1);
+}
+
+/* Images: full column width, with a caption when the line straight after the
+ * image is italic: ![alt](./image.png) then _Caption_ on the next line. */
+.article-body p:has(> img) {
+  text-align: center;
+}
+
+.article-body p:has(> img) > em:last-child {
+  display: block;
+  margin-top: 0.75em;
+  color: var(--muted);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.875rem;
+  font-style: normal;
+  line-height: 1.4;
+}
+
+.article-body iframe {
+  display: block;
+  width: 100%;
+  border: var(--border-width) solid var(--line);
+  background: #ffffff;
+}
+
+/* Tables: wrapped in .table-scroll by src/lib/markdown/table-scroll.mjs, so a
+ * table too wide for the column scrolls sideways instead of overflowing. */
+.article-body .table-scroll {
+  overflow-x: auto;
+  border: var(--border-width) solid var(--line);
+  background: var(--card);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--shadow);
+}
+
+.article-body table {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.article-body th {
+  padding: 0.85rem 1rem;
+  border-bottom: var(--border-width) solid var(--line);
+  background: var(--a1);
+  color: var(--on-a1);
+  font-family: "Space Mono", monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+  vertical-align: bottom;
+}
+
+.article-body td {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 18%, transparent);
+  vertical-align: top;
+}
+
+.article-body :where(th, td) + :where(th, td) {
+  border-left: 1px solid color-mix(in srgb, var(--line) 18%, transparent);
+}
+
+.article-body th + th {
+  border-left-color: color-mix(in srgb, var(--on-a1) 30%, transparent);
+}
+
+.article-body td:first-child {
+  font-weight: 700;
+}
+
+.article-body tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--a4) 40%, transparent);
+}
+
+.article-body tbody tr:hover {
+  background: var(--a4);
+}
+
+.article-body tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Code is literal: keep its case, and drop the highlight on the cyan header. */
+.article-body th code {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.1em;
+  text-transform: none;
+}
+
+/* Shiki writes both palettes; switch to the dark one with the site theme. */
+:root[data-theme="dark"] .astro-code,
+:root[data-theme="dark"] .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .astro-code,
+  :root:not([data-theme]) .astro-code span {
+    color: var(--shiki-dark) !important;
+    background-color: var(--shiki-dark-bg) !important;
+    font-style: var(--shiki-dark-font-style) !important;
+    font-weight: var(--shiki-dark-font-weight) !important;
+  }
+}
+
+/* Reading progress along the bottom of the sticky header. Scroll-driven
+ * animations only; browsers without them simply don't show the bar. */
+.reading-progress {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .reading-progress {
+    display: block;
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(var(--border-width) * -1);
+    height: var(--border-width);
+    background: var(--a1);
+    transform-origin: left;
+    animation-name: reading-progress;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+  }
+
+  /* A separate rule so the minifier can't fold the timeline into the
+   * animation shorthand, which browsers then reject. */
+  #top .reading-progress {
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes reading-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Image zoom (src/components/ui/ImageZoom.astro) */
+[data-zoomable] {
+  cursor: zoom-in;
+}
+
+.image-zoom-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-out;
+}
+
+.image-zoom-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.image-zoom-overlay.is-open::before {
+  opacity: 0.96;
+}
+
+.image-zoom-overlay:focus-visible {
+  outline-offset: -8px;
+}
+
+.image-zoom-clone {
+  position: fixed;
+  max-width: none;
+  transform-origin: 0 0;
+  transition: transform 300ms cubic-bezier(0.2, 0, 0.2, 1);
+  will-change: transform;
+}
+
+.article-body iframe.article-embed--video {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: #000000;
+}
+
+/* ---------------------------------------------------------------------------
+ * Menu panel for narrow screens (src/components/sections/Navigation.astro)
+ * A <dialog> that slides in from the right over a dimmed, lightly blurred
+ * page. @starting-style animates the opening; allow-discrete keeps the dialog
+ * on screen while it slides back out. Browsers without these just show and
+ * hide it, and reduced motion turns the movement off (see the rule above).
+ * ------------------------------------------------------------------------ */
+
+/* Square icon buttons in the top bar: theme toggle, menu open and close. */
+.icon-button {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: var(--border-width) solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 var(--shadow);
+  cursor: pointer;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.icon-button:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--shadow);
+}
+
+.icon-button:active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+@media (min-width: 64rem) {
+  .icon-button[data-menu-open] {
+    display: none;
+  }
+}
+
+.site-menu {
+  --menu-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --menu-duration: 380ms;
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(86vw, 22rem);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: var(--border-width) solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  transform: translateX(100%);
+  transition:
+    transform var(--menu-duration) var(--menu-ease),
+    overlay var(--menu-duration) allow-discrete,
+    display var(--menu-duration) allow-discrete;
+}
+
+.site-menu[open] {
+  transform: translateX(0);
+}
+
+@starting-style {
+  .site-menu[open] {
+    transform: translateX(100%);
+  }
+}
+
+.site-menu::backdrop {
+  background: rgb(0 0 0 / 0);
+  backdrop-filter: blur(0);
+  transition:
+    background-color var(--menu-duration) ease,
+    backdrop-filter var(--menu-duration) ease,
+    overlay var(--menu-duration) allow-discrete,
+    display var(--menu-duration) allow-discrete;
+}
+
+.site-menu[open]::backdrop {
+  background: rgb(0 0 0 / 0.4);
+  backdrop-filter: blur(3px);
+}
+
+@starting-style {
+  .site-menu[open]::backdrop {
+    background: rgb(0 0 0 / 0);
+    backdrop-filter: blur(0);
+  }
+}
+
+/* The page behind stays put while the menu is open. */
+html:has(.site-menu[open]) {
+  overflow: hidden;
+}
+
+.site-menu-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: calc(env(safe-area-inset-top, 0px) + 0.75rem) 1.25rem calc(env(safe-area-inset-bottom, 0px) + 1.25rem);
+  overflow-y: auto;
+}
+
+.site-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.75rem;
+  border-bottom: var(--border-width) solid var(--line);
+}
+
+.site-menu-links li {
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 20%, transparent);
+  transition:
+    opacity 320ms ease,
+    transform var(--menu-duration) var(--menu-ease);
+  transition-delay: calc(80ms + var(--item) * 35ms);
+}
+
+/* Links drift in one after another as the panel arrives. */
+@starting-style {
+  .site-menu[open] .site-menu-links li {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+}
+
+.site-menu-links a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.875rem;
+  padding: 0.9rem 0.25rem;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  transition:
+    background-color 150ms ease,
+    padding-left 200ms var(--menu-ease);
+}
+
+.site-menu-links a:hover,
+.site-menu-links a:focus-visible {
+  padding-left: 0.75rem;
+  background: var(--a4);
+}
+
+.site-menu-number {
+  min-width: 1.5rem;
+  color: var(--muted);
+  font-family: "Space Mono", monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0;
+}
+
+.site-menu-resume {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding: 0.9rem 1rem;
+  border: var(--border-width) solid var(--line);
+  background: var(--a1);
+  color: var(--on-a1);
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 700;
+  box-shadow: 5px 5px 0 var(--shadow);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.site-menu-resume:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 7px 7px 0 var(--shadow);
+}
+
+.site-menu-resume:active {
+  transform: translate(5px, 5px);
+  box-shadow: none;
 }

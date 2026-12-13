@@ -13,12 +13,13 @@
     "build:production": "node scripts/validate-production-env.mjs && npm run build",
     "deploy": "npm run build:production && wrangler pages deploy dist --project-name nikhiladiga",
     "preview": "astro preview",
-    "test:e2e": "playwright test",
     "content:refresh": "tsx scripts/refresh-content.ts"
   },
   "dependencies": {
+    "@astrojs/markdown-satteri": "^0.4.2",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.4",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
     "@fontsource/archivo-black": "^5.3.0",
     "@fontsource/space-grotesk": "^5.3.0",
     "@fontsource/space-mono": "^5.3.0",
@@ -31,8 +32,6 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
-    "@axe-core/playwright": "^4.13.0",
-    "@playwright/test": "^1.63.0",
     "@types/node": "^26.6.3",
     "cheerio": "^1.2.0",
     "tsx": "^4.23.15",

@@ -1,6 +1,7 @@
 ---
 import type { PROFILE, NAV_ITEMS } from "../../data/profile";
 import DownloadIcon from "../ui/DownloadIcon.astro";
+import ThemeToggle from "../ui/ThemeToggle.astro";
 
 interface Props {
   profile: typeof PROFILE;
@@ -11,7 +12,7 @@ const { profile, items } = Astro.props;
 ---
 
 <header class="sticky top-0 z-40 border-b-[length:var(--border-width)] border-border bg-background/95 backdrop-blur-sm">
-  <nav class="site-container flex flex-wrap items-center gap-x-3 gap-y-2 py-3" aria-label="Primary navigation">
+  <nav class="site-container flex items-center gap-x-3 py-3" aria-label="Primary navigation">
     <a
       href="#home"
       class="flex min-h-11 shrink-0 items-center border-[length:var(--border-width)] border-border bg-primary px-3 font-display text-xl leading-none text-primary-foreground shadow-sm transition-transform hover:-translate-y-0.5"
@@ -20,7 +21,8 @@ const { profile, items } = Astro.props;
       NA<span class="sr-only"> — {profile.name}</span>
     </a>
 
-    <div class="order-3 flex basis-full flex-wrap items-center gap-x-1 gap-y-1 md:order-2 md:basis-auto md:flex-1" aria-label="Page sections">
+    <!-- Wide screens: the sections inline. Narrower: the menu panel below. -->
+    <div class="hidden flex-1 flex-wrap items-center gap-x-1 lg:flex" aria-label="Page sections">
       {items.map((item) => (
         <a
           href={item.href}
@@ -31,88 +33,86 @@ const { profile, items } = Astro.props;
       ))}
     </div>
 
-    <div class="order-2 ml-auto flex shrink-0 items-center gap-3 md:order-3">
+    <div class="ml-auto flex shrink-0 items-center gap-3">
       <a
         href={profile.links.resume}
-        class="hidden min-h-11 items-center gap-1.5 font-mono text-xs font-bold uppercase underline decoration-2 underline-offset-4 hover:bg-muted sm:inline-flex"
+        class="hidden min-h-11 items-center gap-1.5 font-mono text-xs font-bold uppercase underline decoration-2 underline-offset-4 hover:bg-muted lg:inline-flex"
       >
         Résumé <DownloadIcon />
       </a>
+      <ThemeToggle />
       <button
         type="button"
-        class="group/button inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap border-[length:var(--border-width)] border-border bg-card px-3 py-1 font-head text-sm font-bold text-card-foreground shadow-md transition-[transform,box-shadow,background-color] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-muted hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:translate-x-[5px] active:translate-y-[5px] active:shadow-none"
-        aria-label="Switch theme"
-        data-theme-toggle
+        class="icon-button lg:hidden"
+        aria-haspopup="dialog"
+        aria-expanded="false"
+        aria-controls="site-menu"
+        data-menu-open
       >
-        <svg
-          data-theme-icon="dark"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="size-4"
-          aria-hidden="true"
-        >
-          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h10"></path>
         </svg>
-        <svg
-          data-theme-icon="light"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="size-4"
-          aria-hidden="true"
-          style="display: none"
-        >
-          <circle cx="12" cy="12" r="4"></circle>
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-        </svg>
-        <span data-theme-label>Dark</span>
+        <span class="sr-only">Open menu</span>
       </button>
     </div>
+
+    <dialog id="site-menu" class="site-menu" aria-label="Site menu" data-site-menu>
+      <div class="site-menu-panel">
+        <div class="site-menu-head">
+          <span class="font-mono text-xs font-bold uppercase tracking-[0.16em]">Menu</span>
+          <button type="button" class="icon-button" data-menu-close autofocus>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18"></path>
+            </svg>
+            <span class="sr-only">Close menu</span>
+          </button>
+        </div>
+
+        <ol class="site-menu-links">
+          {items.map((item, index) => (
+            <li style={`--item: ${index}`}>
+              <a href={item.href} data-menu-link>
+                <span class="site-menu-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ol>
+
+        <a href={profile.links.resume} class="site-menu-resume">
+          Download résumé <DownloadIcon />
+        </a>
+      </div>
+    </dialog>
   </nav>
 </header>
 
 <script>
-  const button = document.querySelector<HTMLButtonElement>(
-    "[data-theme-toggle]",
-  );
+  const menu = document.querySelector<HTMLDialogElement>("[data-site-menu]");
+  const openButton = document.querySelector<HTMLButtonElement>("[data-menu-open]");
 
-  function setButtonState(theme: "light" | "dark") {
-    if (!button) return;
-    const nextTheme = theme === "light" ? "dark" : "light";
-    button.dataset.currentTheme = theme;
-    button.setAttribute("aria-label", `Switch to ${nextTheme} theme`);
-    const label = button.querySelector<HTMLElement>("[data-theme-label]");
-    if (label) label.textContent = nextTheme === "dark" ? "Dark" : "Light";
-    button.querySelectorAll<SVGElement>("[data-theme-icon]").forEach((icon) => {
-      icon.style.display = icon.dataset.themeIcon === nextTheme ? "" : "none";
+  if (menu && openButton) {
+    openButton.addEventListener("click", () => {
+      menu.showModal();
+      openButton.setAttribute("aria-expanded", "true");
     });
-  }
+    menu.addEventListener("close", () => openButton.setAttribute("aria-expanded", "false"));
+    menu.querySelector("[data-menu-close]")?.addEventListener("click", () => menu.close());
 
-  if (button) {
-    const initialTheme =
-      document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-    setButtonState(initialTheme);
+    // The panel fills the dialog, so a click on the dialog itself is a click
+    // on the dimmed backdrop beside it.
+    menu.addEventListener("click", (event) => {
+      if (event.target === menu) menu.close();
+    });
 
-    button.addEventListener("click", () => {
-      const currentTheme =
-        document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-      const nextTheme = currentTheme === "light" ? "dark" : "light";
-      document.documentElement.dataset.theme = nextTheme;
-      setButtonState(nextTheme);
-      try {
-        localStorage.setItem("portfolio-theme", nextTheme);
-      } catch {
-        // The visual preference still applies to the current page.
-      }
+    // Close before the browser follows the link, so the page can scroll.
+    for (const link of menu.querySelectorAll("[data-menu-link]")) {
+      link.addEventListener("click", () => menu.close());
+    }
+
+    // Rotating a tablet to landscape can bring the inline links back.
+    window.matchMedia("(min-width: 64rem)").addEventListener("change", (event) => {
+      if (event.matches && menu.open) menu.close();
     });
   }
 </script>

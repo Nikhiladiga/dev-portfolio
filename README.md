@@ -41,7 +41,7 @@ This repository holds the source code for my personal website at **[nikhiladiga.
 | 📜 **Patent** | [US20240430231A1: Port-to-port tunnel creation for secure remote access to networked devices](https://patents.google.com/patent/US20240430231A1/en) |
 | 🔍 **Open source** | Contributor to [Typesense](https://github.com/typesense/typesense) and [Ministack](https://github.com/ministackorg/ministack), an open-source LocalStack alternative |
 | 📦 **npm packages** | [`create-typesense-app`](https://www.npmjs.com/package/create-typesense-app) · [`react-wsx`](https://www.npmjs.com/package/react-wsx) |
-| ✍️ **Writing** | Articles on AI, Docker, CI/CD, and homelabs on [Medium](https://nikhiladigaz.medium.com) |
+| ✍️ **Writing** | [Articles](https://nikhiladiga.in/articles/) on AI, Docker, CI/CD, and homelabs, also syndicated to [Medium](https://nikhiladigaz.medium.com) |
 
 ### Featured projects
 
@@ -55,6 +55,15 @@ This repository holds the source code for my personal website at **[nikhiladiga.
 ### Tech stack
 
 `TypeScript` · `JavaScript` · `Java` · `Python` · `React` · `Next.js` · `Astro` · `Node.js` · `Go` · `Express` · `Spring Boot` · `PostgreSQL` · `MongoDB` · `Redis` · `RabbitMQ` · `Typesense` · `Docker` · `AWS` · `GitHub Actions` · `Cloudflare Pages`
+
+## Publishing articles
+
+Articles live on this site as Markdown and are syndicated to Medium, so the site holds the canonical copy.
+
+1. Copy `src/content/posts/_template.md` to `src/content/posts/<url-slug>/index.md` and put the post's images in the same folder. The folder name becomes the URL: `/articles/<url-slug>/`.
+2. Fill in the frontmatter. Set `draft: true` while writing: drafts show in `npm run dev` but stay out of the build.
+3. Write the body in Markdown. Use `##` and `###` for headings. An italic line straight after an image becomes its caption. Give code fences a language for syntax highlighting.
+4. Publish on the site first. Then bring the post into Medium with **Import a story** (medium.com/p/import), which sets Medium's canonical link to this site, and add the Medium URL to `mediumUrl`.
 
 ## Connect
 

@@ -27,7 +27,6 @@ describe("Cloudflare deployment contract", () => {
       "command: pages deploy dist --project-name nikhiladiga --branch ${{ github.head_ref || github.ref_name }}",
     );
     expect(workflow).toContain("gitHubToken: ${{ secrets.GITHUB_TOKEN }}");
-    expect(workflow).toContain('PLAYWRIGHT_REUSE_BUILD: "1"');
     expect(workflow).not.toContain("npm run build:site");
     expect(workflow).not.toMatch(/^\s+command: deploy\s*$/m);
     expect(workflow).not.toContain("gh-pages");

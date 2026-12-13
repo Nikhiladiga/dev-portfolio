@@ -1,13 +1,18 @@
 ---
-import BaseHead from "../components/BaseHead.astro";
+import BaseHead, {
+  type ArticleMeta,
+  type SocialImage,
+} from "../components/BaseHead.astro";
 import "../styles/global.css";
 
 interface Props {
   title: string;
   description: string;
+  image?: SocialImage;
+  article?: ArticleMeta;
 }
 
-const { title, description } = Astro.props;
+const { title, description, image, article } = Astro.props;
 ---
 
 <!doctype html>
@@ -35,7 +40,7 @@ const { title, description } = Astro.props;
         document.documentElement.dataset.theme = theme;
       })();
     </script>
-    <BaseHead {title} {description} />
+    <BaseHead {title} {description} {image} {article} />
   </head>
   <body>
     <slot />

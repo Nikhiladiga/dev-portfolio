@@ -12,7 +12,7 @@ const { profile, items } = Astro.props;
 ---
 
 <header class="sticky top-0 z-40 border-b-[length:var(--border-width)] border-border bg-background/95 backdrop-blur-sm">
-  <nav class="site-container flex flex-wrap items-center gap-x-3 gap-y-2 py-3" aria-label="Primary navigation">
+  <nav class="site-container flex items-center gap-x-3 py-3" aria-label="Primary navigation">
     <a
       href="#home"
       class="flex min-h-11 shrink-0 items-center border-[length:var(--border-width)] border-border bg-primary px-3 font-display text-xl leading-none text-primary-foreground shadow-sm transition-transform hover:-translate-y-0.5"
@@ -21,7 +21,8 @@ const { profile, items } = Astro.props;
       NA<span class="sr-only"> — {profile.name}</span>
     </a>
 
-    <div class="order-3 flex basis-full flex-wrap items-center gap-x-1 gap-y-1 md:order-2 md:basis-auto md:flex-1" aria-label="Page sections">
+    <!-- Wide screens: the sections inline. Narrower: the menu panel below. -->
+    <div class="hidden flex-1 flex-wrap items-center gap-x-1 lg:flex" aria-label="Page sections">
       {items.map((item) => (
         <a
           href={item.href}
@@ -32,14 +33,86 @@ const { profile, items } = Astro.props;
       ))}
     </div>
 
-    <div class="order-2 ml-auto flex shrink-0 items-center gap-3 md:order-3">
+    <div class="ml-auto flex shrink-0 items-center gap-3">
       <a
         href={profile.links.resume}
-        class="hidden min-h-11 items-center gap-1.5 font-mono text-xs font-bold uppercase underline decoration-2 underline-offset-4 hover:bg-muted sm:inline-flex"
+        class="hidden min-h-11 items-center gap-1.5 font-mono text-xs font-bold uppercase underline decoration-2 underline-offset-4 hover:bg-muted lg:inline-flex"
       >
         Résumé <DownloadIcon />
       </a>
       <ThemeToggle />
+      <button
+        type="button"
+        class="icon-button lg:hidden"
+        aria-haspopup="dialog"
+        aria-expanded="false"
+        aria-controls="site-menu"
+        data-menu-open
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h10"></path>
+        </svg>
+        <span class="sr-only">Open menu</span>
+      </button>
     </div>
+
+    <dialog id="site-menu" class="site-menu" aria-label="Site menu" data-site-menu>
+      <div class="site-menu-panel">
+        <div class="site-menu-head">
+          <span class="font-mono text-xs font-bold uppercase tracking-[0.16em]">Menu</span>
+          <button type="button" class="icon-button" data-menu-close autofocus>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18"></path>
+            </svg>
+            <span class="sr-only">Close menu</span>
+          </button>
+        </div>
+
+        <ol class="site-menu-links">
+          {items.map((item, index) => (
+            <li style={`--item: ${index}`}>
+              <a href={item.href} data-menu-link>
+                <span class="site-menu-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ol>
+
+        <a href={profile.links.resume} class="site-menu-resume">
+          Download résumé <DownloadIcon />
+        </a>
+      </div>
+    </dialog>
   </nav>
 </header>
+
+<script>
+  const menu = document.querySelector<HTMLDialogElement>("[data-site-menu]");
+  const openButton = document.querySelector<HTMLButtonElement>("[data-menu-open]");
+
+  if (menu && openButton) {
+    openButton.addEventListener("click", () => {
+      menu.showModal();
+      openButton.setAttribute("aria-expanded", "true");
+    });
+    menu.addEventListener("close", () => openButton.setAttribute("aria-expanded", "false"));
+    menu.querySelector("[data-menu-close]")?.addEventListener("click", () => menu.close());
+
+    // The panel fills the dialog, so a click on the dialog itself is a click
+    // on the dimmed backdrop beside it.
+    menu.addEventListener("click", (event) => {
+      if (event.target === menu) menu.close();
+    });
+
+    // Close before the browser follows the link, so the page can scroll.
+    for (const link of menu.querySelectorAll("[data-menu-link]")) {
+      link.addEventListener("click", () => menu.close());
+    }
+
+    // Rotating a tablet to landscape can bring the inline links back.
+    window.matchMedia("(min-width: 64rem)").addEventListener("change", (event) => {
+      if (event.matches && menu.open) menu.close();
+    });
+  }
+</script>

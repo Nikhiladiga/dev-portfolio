@@ -52,11 +52,14 @@ test("keyboard focus remains visible on every interactive element", async ({
   const interactive = page.locator(
     'a[href], button:not([disabled]), summary, input, textarea, select',
   );
-  const interactiveCount = await interactive.count();
-  await interactive.evaluateAll((elements) => {
-    elements.forEach((element, index) => {
+  // Only rendered controls can take focus: the closed mobile menu's links
+  // are hidden until it opens.
+  const interactiveCount = await interactive.evaluateAll((elements) => {
+    const visible = elements.filter((element) => element.checkVisibility());
+    visible.forEach((element, index) => {
       (element as HTMLElement).dataset.focusQa = String(index);
     });
+    return visible.length;
   });
 
   const visited = new Set<string>();

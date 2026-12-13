@@ -594,3 +594,188 @@ body {
   aspect-ratio: 16 / 9;
   background: #000000;
 }
+
+/* ---------------------------------------------------------------------------
+ * Menu panel for narrow screens (src/components/sections/Navigation.astro)
+ * A <dialog> that slides in from the right over a dimmed, lightly blurred
+ * page. @starting-style animates the opening; allow-discrete keeps the dialog
+ * on screen while it slides back out. Browsers without these just show and
+ * hide it, and reduced motion turns the movement off (see the rule above).
+ * ------------------------------------------------------------------------ */
+
+/* Square icon buttons in the top bar: theme toggle, menu open and close. */
+.icon-button {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: var(--border-width) solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 var(--shadow);
+  cursor: pointer;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.icon-button:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--shadow);
+}
+
+.icon-button:active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+@media (min-width: 64rem) {
+  .icon-button[data-menu-open] {
+    display: none;
+  }
+}
+
+.site-menu {
+  --menu-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --menu-duration: 380ms;
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(86vw, 22rem);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: var(--border-width) solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  transform: translateX(100%);
+  transition:
+    transform var(--menu-duration) var(--menu-ease),
+    overlay var(--menu-duration) allow-discrete,
+    display var(--menu-duration) allow-discrete;
+}
+
+.site-menu[open] {
+  transform: translateX(0);
+}
+
+@starting-style {
+  .site-menu[open] {
+    transform: translateX(100%);
+  }
+}
+
+.site-menu::backdrop {
+  background: rgb(0 0 0 / 0);
+  backdrop-filter: blur(0);
+  transition:
+    background-color var(--menu-duration) ease,
+    backdrop-filter var(--menu-duration) ease,
+    overlay var(--menu-duration) allow-discrete,
+    display var(--menu-duration) allow-discrete;
+}
+
+.site-menu[open]::backdrop {
+  background: rgb(0 0 0 / 0.4);
+  backdrop-filter: blur(3px);
+}
+
+@starting-style {
+  .site-menu[open]::backdrop {
+    background: rgb(0 0 0 / 0);
+    backdrop-filter: blur(0);
+  }
+}
+
+/* The page behind stays put while the menu is open. */
+html:has(.site-menu[open]) {
+  overflow: hidden;
+}
+
+.site-menu-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: calc(env(safe-area-inset-top, 0px) + 0.75rem) 1.25rem calc(env(safe-area-inset-bottom, 0px) + 1.25rem);
+  overflow-y: auto;
+}
+
+.site-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.75rem;
+  border-bottom: var(--border-width) solid var(--line);
+}
+
+.site-menu-links li {
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 20%, transparent);
+  transition:
+    opacity 320ms ease,
+    transform var(--menu-duration) var(--menu-ease);
+  transition-delay: calc(80ms + var(--item) * 35ms);
+}
+
+/* Links drift in one after another as the panel arrives. */
+@starting-style {
+  .site-menu[open] .site-menu-links li {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+}
+
+.site-menu-links a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.875rem;
+  padding: 0.9rem 0.25rem;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  transition:
+    background-color 150ms ease,
+    padding-left 200ms var(--menu-ease);
+}
+
+.site-menu-links a:hover,
+.site-menu-links a:focus-visible {
+  padding-left: 0.75rem;
+  background: var(--a4);
+}
+
+.site-menu-number {
+  min-width: 1.5rem;
+  color: var(--muted);
+  font-family: "Space Mono", monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0;
+}
+
+.site-menu-resume {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding: 0.9rem 1rem;
+  border: var(--border-width) solid var(--line);
+  background: var(--a1);
+  color: var(--on-a1);
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 700;
+  box-shadow: 5px 5px 0 var(--shadow);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.site-menu-resume:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 7px 7px 0 var(--shadow);
+}
+
+.site-menu-resume:active {
+  transform: translate(5px, 5px);
+  box-shadow: none;
+}

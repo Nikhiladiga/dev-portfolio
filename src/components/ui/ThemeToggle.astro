@@ -1,12 +1,15 @@
 ---
-// Light/dark switch. The initial theme is set inline in BaseLayout before
-// first paint; this keeps the button and the stored preference in step.
+// Light/dark switch: an icon-only button showing the theme it switches to
+// (moon → dark, sun → light), named for screen readers and in its tooltip.
+// The initial theme is set inline in BaseLayout before first paint; this
+// keeps the button and the stored preference in step.
 ---
 
 <button
   type="button"
-  class="group/button inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap border-[length:var(--border-width)] border-border bg-card px-3 py-1 font-head text-sm font-bold text-card-foreground shadow-md transition-[transform,box-shadow,background-color] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-muted hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:translate-x-[5px] active:translate-y-[5px] active:shadow-none"
+  class="icon-button"
   aria-label="Switch theme"
+  title="Switch theme"
   data-theme-toggle
 >
   <svg
@@ -18,7 +21,7 @@
     stroke-width="2"
     stroke-linecap="round"
     stroke-linejoin="round"
-    class="size-4"
+    class="size-5"
     aria-hidden="true"
   >
     <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
@@ -32,14 +35,13 @@
     stroke-width="2"
     stroke-linecap="round"
     stroke-linejoin="round"
-    class="size-4"
+    class="size-5"
     aria-hidden="true"
     style="display: none"
   >
     <circle cx="12" cy="12" r="4"></circle>
     <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
   </svg>
-  <span data-theme-label>Dark</span>
 </button>
 
 <script>
@@ -52,8 +54,7 @@
     const nextTheme = theme === "light" ? "dark" : "light";
     button.dataset.currentTheme = theme;
     button.setAttribute("aria-label", `Switch to ${nextTheme} theme`);
-    const label = button.querySelector<HTMLElement>("[data-theme-label]");
-    if (label) label.textContent = nextTheme === "dark" ? "Dark" : "Light";
+    button.title = `Switch to ${nextTheme} theme`;
     button.querySelectorAll<SVGElement>("[data-theme-icon]").forEach((icon) => {
       icon.style.display = icon.dataset.themeIcon === nextTheme ? "" : "none";
     });

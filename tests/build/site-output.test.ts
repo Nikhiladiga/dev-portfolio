@@ -19,11 +19,15 @@ const [{ repositories: repositorySnapshot }] = JSON.parse(
   }>;
 }>;
 
+// A cold build optimises every article image; on a CI runner that can take
+// well past Vitest's 10-second default for hooks.
+const BUILD_TIMEOUT_MS = 180_000;
+
 beforeAll(() => {
   buildSite();
   html = readFileSync("dist/index.html", "utf8");
   $ = load(html);
-});
+}, BUILD_TIMEOUT_MS);
 
 function pngDimensions(path: string): { width: number; height: number } {
   const bytes = readFileSync(path);

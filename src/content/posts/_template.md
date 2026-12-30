@@ -10,6 +10,8 @@ tags: ["Topic", "Another topic"]
 # Optional cover image, shown above the article and on social cards.
 # cover: "./cover.png"
 # coverAlt: "What the image shows"
+# For a transparent cover: "light" if its artwork is dark, "dark" if it is light.
+# coverBackdrop: "light"
 # Drafts render in `npm run dev` but are left out of the built site.
 draft: true
 # If the post is also on Medium, link the Medium copy here, and set that
@@ -22,6 +24,12 @@ only top-level heading.
 
 ![What the image shows](./diagram.png)
 _An italic line straight after an image becomes its caption._
+
+A transparent image with dark artwork disappears on the dark theme. Give it a
+light backdrop with the title "backdrop-light" (or "backdrop-dark" for light
+artwork):
+
+![What the image shows](./diagram.png "backdrop-light")
 
 ```ts
 // Give fenced code blocks a language for syntax highlighting.

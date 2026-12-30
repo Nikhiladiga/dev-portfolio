@@ -88,7 +88,7 @@ export const POST = async (req: NextRequest) => {
 };
 ```
 
-4\. **Connect the Frontend (**<CopilotKit/> **Provider) 🔗**
+4\. **Connect the Frontend (`<CopilotKit/>` Provider) 🔗**
 
 Now that our backend endpoint is living at /api/copilotkit, we need to point our React application to it. Head to your root layout or entry file and wrap your component tree with the CopilotKit provider.
 

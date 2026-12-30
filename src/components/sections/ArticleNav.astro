@@ -9,7 +9,10 @@ interface Props {
 const { profile } = Astro.props;
 ---
 
-<header id="top" class="sticky top-0 z-40 border-b-[length:var(--border-width)] border-border bg-background/95 backdrop-blur-sm">
+{/* "Back to top" target. It can't be the header: that is sticky, so it is
+     always in view and the browser would never scroll to it. */}
+<div id="top"></div>
+<header class="sticky top-0 z-40 border-b-[length:var(--border-width)] border-border bg-background/95 backdrop-blur-sm">
   <nav class="site-container flex items-center gap-x-3 py-3" aria-label="Primary navigation">
     <a
       href="/"

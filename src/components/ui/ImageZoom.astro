@@ -70,6 +70,8 @@ const { selector = ".article-body img, .article-cover img" } = Astro.props;
       clone.src = source.currentSrc || source.src;
       clone.alt = source.alt;
       clone.className = "image-zoom-clone";
+      // Keep the backdrop of a transparent image (image-backdrop.mjs).
+      if (source.dataset.backdrop) clone.dataset.backdrop = source.dataset.backdrop;
       Object.assign(clone.style, {
         top: `${rect.top}px`,
         left: `${rect.left}px`,

@@ -61,6 +61,8 @@ export function createPostSchema<Image extends z.ZodType>(image: () => Image) {
       tags: z.array(z.string().min(1)).max(6).default([]),
       cover: image().optional(),
       coverAlt: z.string().optional(),
+      // For a transparent cover that only reads on one theme.
+      coverBackdrop: z.enum(["light", "dark"]).optional(),
       draft: z.boolean().default(false),
       mediumUrl: httpsUrl.optional(),
     })

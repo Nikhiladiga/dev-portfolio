@@ -204,6 +204,24 @@ it("keeps generated site URLs on the custom domain", () => {
   );
 });
 
+it("starts in light and only goes dark when the visitor has chosen it", () => {
+  const script = $("head script:not([src])")
+    .filter((_index, node) => $(node).text().includes("portfolio-theme"))
+    .text();
+  const themeFor = (stored: string | null) => {
+    const root = { dataset: {} as { theme?: string } };
+    new Function("localStorage", "document", "window", script)(
+      { getItem: () => stored },
+      { documentElement: root },
+      { matchMedia: () => ({ matches: true }) }, // a system set to dark
+    );
+    return root.dataset.theme;
+  };
+  expect(themeFor(null)).toBe("light");
+  expect(themeFor("light")).toBe("light");
+  expect(themeFor("dark")).toBe("dark");
+});
+
 it("ships a native theme control without framework islands", () => {
   expect($("astro-island")).toHaveLength(0);
   expect($("[data-theme-toggle]")).toHaveLength(1);
@@ -287,6 +305,36 @@ describe("articles published on this site", () => {
     expect(article('a[href="https://nikhiladigaz.medium.com/goodbye-docker-c70415a4b144"]').text()).toContain(
       "Also on Medium",
     );
+  });
+
+  it("lists an article's headings in a table of contents", () => {
+    const headings = article(".article-body :is(h2, h3)")
+      .toArray()
+      .map((node) => `#${article(node).attr("id")}`);
+    const links = article('nav[aria-labelledby="toc-title"] a')
+      .toArray()
+      .map((node) => article(node).attr("href"));
+    expect(links.length).toBeGreaterThan(1);
+    expect(links).toEqual(headings);
+  });
+
+  it("leaves out the table of contents when there is nothing to jump between", () => {
+    for (const post of [
+      "measure-your-internet-speed-programmatically", // no headings
+      "creating-a-google-street-view-clone-using-react-photo-sphere-viewer", // one
+    ]) {
+      const page = load(readFileSync(`dist/articles/${post}/index.html`, "utf8"));
+      expect(page(".article-body")).toHaveLength(1);
+      expect(page(".article-toc")).toHaveLength(0);
+    }
+  });
+
+  it("points back to top at something that scrolls away", () => {
+    const target = article("footer a:contains('Back to top')").attr("href") ?? "";
+    expect(target).toBe("#top");
+    expect(article(target)).toHaveLength(1);
+    // The browser won't scroll to a sticky element that is already in view.
+    expect(article(target).closest(".sticky")).toHaveLength(0);
   });
 
   it("leaves drafts and the template out of the build", () => {

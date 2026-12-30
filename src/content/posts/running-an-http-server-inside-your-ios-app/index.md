@@ -5,6 +5,7 @@ pubDate: 2024-08-23
 updatedDate: 2026-02-13
 tags: ["HTTP Server", "iOS", "Swift", "Telegraph"]
 cover: "./image-01.png"
+coverBackdrop: "dark"
 coverAlt: "Running an HTTP server inside your iOS app"
 mediumUrl: "https://nikhiladigaz.medium.com/running-an-http-server-inside-your-ios-app-c01cbfa5e615"
 ---

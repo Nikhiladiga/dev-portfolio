@@ -8,7 +8,7 @@ mediumUrl: "https://nikhiladigaz.medium.com/creating-a-google-street-view-clone-
 
 Have you ever wondered how you would create a Google Street View clone?
 
-![A catchy image for the article that shows the logos of the technologies used.](./image-01.png)
+![A catchy image for the article that shows the logos of the technologies used.](./image-01.png "backdrop-light")
 
 **Google Street View** is a technology featured in Google Maps and Google Earth that provides interactive panoramas from positions along many streets worldwide. Google Street View displays interactive panoramas of stitched VR photographs.
 
@@ -135,7 +135,7 @@ Overall, the code is fairly self-explanatory. The key part of this code lies in 
 
 Do not worry if you don't understand the image data initialization process. I'll try to explain the structure of the object with a simple pictorial representation.
 
-![](./image-02.png)
+![](./image-02.png "backdrop-light")
 _The link between the image nodes_
 
 Imagine you're walking on a road and you take three images of the road as you walk forward. How do you tell which image comes after another? We as humans can understand the order of the images by looking at them manually, but how will you make your code understand this? For this reason, the virtual tour plug-in has the concept of nodes. They have a specific object structure that we need to follow to tell our code, which image should come after another i.e. which images are linked to each other. in this particular example, you can see that there are three images of the same road but in different positions. According to the logic, the first image is connected to the second image, the second image is connected to the first image as well as the third image, whereas the third image is connected to the second image.

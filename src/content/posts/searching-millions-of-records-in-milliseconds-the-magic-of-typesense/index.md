@@ -8,7 +8,7 @@ mediumUrl: "https://nikhiladigaz.medium.com/searching-millions-of-records-in-mil
 
 Have you ever wondered how apps like Amazon and Flipkart can display super-fast search results across their vast catalog of products? Let me demystify that for you!
 
-![](./image-01.png)
+![](./image-01.png "backdrop-light")
 _Blazing fast search results 🔥_
 
 Before we talk about Typesense, let’s take a minute to think about how a normal search query would work with a relational database like PostgreSQL.

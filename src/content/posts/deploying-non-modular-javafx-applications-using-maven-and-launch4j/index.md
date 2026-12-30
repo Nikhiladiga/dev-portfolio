@@ -98,7 +98,7 @@ This snippet contains the following plugins with some additional configurations.
 -   maven-jar-plugin
 -   maven-assembly-plugin
 
-Be sure to change the name inside the **<mainClass>** tag if you have used some other name for your launcher class.
+Be sure to change the name inside the **`<mainClass>`** tag if you have used some other name for your launcher class.
 
 ```
 <build>

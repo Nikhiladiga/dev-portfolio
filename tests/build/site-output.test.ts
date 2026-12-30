@@ -307,6 +307,14 @@ describe("articles published on this site", () => {
     );
   });
 
+  it("points back to top at something that scrolls away", () => {
+    const target = article("footer a:contains('Back to top')").attr("href") ?? "";
+    expect(target).toBe("#top");
+    expect(article(target)).toHaveLength(1);
+    // The browser won't scroll to a sticky element that is already in view.
+    expect(article(target).closest(".sticky")).toHaveLength(0);
+  });
+
   it("leaves drafts and the template out of the build", () => {
     expect(() => statSync("dist/articles/_template/index.html")).toThrow();
     expect(readFileSync("dist/sitemap-0.xml", "utf8")).not.toContain("_template");

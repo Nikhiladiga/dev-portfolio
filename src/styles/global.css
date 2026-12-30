@@ -503,7 +503,7 @@ body {
 
   /* A separate rule so the minifier can't fold the timeline into the
    * animation shorthand, which browsers then reject. */
-  #top .reading-progress {
+  header > .reading-progress {
     animation-timeline: scroll(root);
   }
 }

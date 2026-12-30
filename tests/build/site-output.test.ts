@@ -204,6 +204,24 @@ it("keeps generated site URLs on the custom domain", () => {
   );
 });
 
+it("starts in light and only goes dark when the visitor has chosen it", () => {
+  const script = $("head script:not([src])")
+    .filter((_index, node) => $(node).text().includes("portfolio-theme"))
+    .text();
+  const themeFor = (stored: string | null) => {
+    const root = { dataset: {} as { theme?: string } };
+    new Function("localStorage", "document", "window", script)(
+      { getItem: () => stored },
+      { documentElement: root },
+      { matchMedia: () => ({ matches: true }) }, // a system set to dark
+    );
+    return root.dataset.theme;
+  };
+  expect(themeFor(null)).toBe("light");
+  expect(themeFor("light")).toBe("light");
+  expect(themeFor("dark")).toBe("dark");
+});
+
 it("ships a native theme control without framework islands", () => {
   expect($("astro-island")).toHaveLength(0);
   expect($("[data-theme-toggle]")).toHaveLength(1);

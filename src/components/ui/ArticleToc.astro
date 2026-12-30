@@ -1,0 +1,81 @@
+---
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+// Some posts use H2s and H3s, others only H3s, so indent from whichever is
+// the highest level in this one. A single heading isn't worth a list.
+const headings = Astro.props.headings.filter(({ depth }) => depth <= 3);
+const topDepth = Math.min(...headings.map(({ depth }) => depth));
+---
+
+{headings.length > 1 && (
+  <nav class="article-toc" aria-labelledby="toc-title">
+    <div class="article-toc-panel">
+      <p id="toc-title">On this page</p>
+      <ul>
+        {headings.map(({ depth, slug, text }) => (
+          <li>
+            <a href={`#${slug}`} class:list={{ nested: depth > topDepth }}><span>{text}</span></a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </nav>
+)}
+
+<script>
+  // Marks the section being read. The links work without this.
+  const list = document.querySelector<HTMLElement>(".article-toc ul");
+  const sections = [...(list?.querySelectorAll("a") ?? [])].flatMap((link) => {
+    const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+    return heading ? [{ link, heading }] : [];
+  });
+  let current: HTMLAnchorElement | undefined;
+  let queued = false;
+
+  function update() {
+    queued = false;
+    // Hidden on narrower screens.
+    if (!list || list.offsetParent === null) return;
+
+    // A heading counts as reached once it is where its link would scroll it to.
+    const reached = sections.filter(
+      ({ heading }) =>
+        heading.getBoundingClientRect().top <=
+        parseFloat(getComputedStyle(heading).scrollMarginTop) + 8,
+    );
+    const page = document.documentElement;
+    const atEnd = window.scrollY > 0 && window.scrollY + window.innerHeight >= page.scrollHeight - 2;
+    const next = (atEnd ? sections : reached).at(-1)?.link;
+    if (next === current) return;
+
+    current?.removeAttribute("aria-current");
+    next?.setAttribute("aria-current", "location");
+    current = next;
+
+    // Keep the marked link visible when the list itself has to scroll.
+    if (!next) {
+      list.scrollTop = 0;
+      return;
+    }
+    const box = list.getBoundingClientRect();
+    const item = next.getBoundingClientRect();
+    if (item.top < box.top) list.scrollTop -= box.top - item.top;
+    else if (item.bottom > box.bottom) list.scrollTop += item.bottom - box.bottom;
+  }
+
+  function queue() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  }
+
+  if (list && sections.length > 0) {
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    queue();
+  }
+</script>

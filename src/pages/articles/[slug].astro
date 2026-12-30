@@ -5,6 +5,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import ArticleNav from "../../components/sections/ArticleNav.astro";
 import Footer from "../../components/sections/Footer.astro";
 import ExternalLinkIcon from "../../components/ui/ExternalLinkIcon.astro";
+import ArticleToc from "../../components/ui/ArticleToc.astro";
 import CodeCopy from "../../components/ui/CodeCopy.astro";
 import ImageZoom from "../../components/ui/ImageZoom.astro";
 import { PROFILE } from "../../data/profile";
@@ -33,7 +34,7 @@ interface Props {
 
 const { post, newer, older } = Astro.props;
 const { data } = post;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 const site = Astro.site ?? new URL("https://nikhiladiga.in");
 const url = absoluteUrl(postPath(post.id), site);
 const minutes = minutesToRead(post.body ?? "");
@@ -147,8 +148,11 @@ const structuredData = [
         </figure>
       )}
 
-      <div class="article-column article-body">
-        <Content />
+      <div class="article-content">
+        <ArticleToc {headings} />
+        <div class="article-column article-body">
+          <Content />
+        </div>
       </div>
 
       <footer class="article-column mt-16 sm:mt-20">

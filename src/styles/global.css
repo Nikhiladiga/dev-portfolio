@@ -282,6 +282,99 @@ body {
   margin-top: 2.5rem;
 }
 
+/* Table of contents (src/components/ui/ArticleToc.astro). It sits in the right
+ * margin, ending in line with the site header, and only appears once that
+ * margin is wide enough; the column itself never moves to make room. */
+.article-content {
+  position: relative;
+}
+
+.article-toc {
+  display: none;
+}
+
+@media screen and (min-width: 78rem) {
+  .article-toc {
+    display: block;
+    position: absolute;
+    inset-block: 0;
+    left: calc(50% + var(--article-width) / 2 + 2.5rem);
+    width: 13rem;
+  }
+}
+
+/* Framed like a code block. The title stays put if the list has to scroll. */
+.article-toc-panel {
+  position: sticky;
+  top: 6.5rem;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 8.5rem);
+  border: 2px solid var(--line);
+  background: var(--card);
+  box-shadow: 4px 4px 0 var(--article-shadow);
+}
+
+.article-toc p {
+  flex-shrink: 0;
+  padding: 0.625rem 0.875rem;
+  border-bottom: 2px solid var(--line);
+  background: var(--a4);
+  color: var(--on-a4);
+  font-family: "Space Mono", monospace;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.article-toc ul {
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.article-toc li + li {
+  border-top: 1px solid var(--article-divider);
+}
+
+.article-toc a {
+  display: block;
+  min-height: 0;
+  padding: 0.625rem 0.875rem;
+  color: var(--article-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.45;
+  outline-offset: -3px; /* the list would clip an outer outline */
+}
+
+.article-toc a.nested {
+  padding-left: 1.625rem;
+}
+
+/* Some headings are whole sentences. */
+.article-toc span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.article-toc a:hover {
+  background: var(--a4);
+  color: var(--on-a4);
+}
+
+.article-toc a[aria-current] {
+  --focus: #000000;
+  background: var(--a1);
+  color: var(--on-a1);
+  /* Bolder without a wider font weight, which would re-wrap the row and make
+   * the list jump while scrolling. */
+  -webkit-text-stroke: 0.4px;
+}
+
 /* Images keep their shape, never exceed the column, and stay within about one
  * screen in height so tall screenshots don't take over. Clicking one zooms it
  * to full size (ImageZoom). */

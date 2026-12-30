@@ -307,6 +307,28 @@ describe("articles published on this site", () => {
     );
   });
 
+  it("lists an article's headings in a table of contents", () => {
+    const headings = article(".article-body :is(h2, h3)")
+      .toArray()
+      .map((node) => `#${article(node).attr("id")}`);
+    const links = article('nav[aria-labelledby="toc-title"] a')
+      .toArray()
+      .map((node) => article(node).attr("href"));
+    expect(links.length).toBeGreaterThan(1);
+    expect(links).toEqual(headings);
+  });
+
+  it("leaves out the table of contents when there is nothing to jump between", () => {
+    for (const post of [
+      "measure-your-internet-speed-programmatically", // no headings
+      "creating-a-google-street-view-clone-using-react-photo-sphere-viewer", // one
+    ]) {
+      const page = load(readFileSync(`dist/articles/${post}/index.html`, "utf8"));
+      expect(page(".article-body")).toHaveLength(1);
+      expect(page(".article-toc")).toHaveLength(0);
+    }
+  });
+
   it("points back to top at something that scrolls away", () => {
     const target = article("footer a:contains('Back to top')").attr("href") ?? "";
     expect(target).toBe("#top");

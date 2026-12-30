@@ -62,7 +62,7 @@ Articles live on this site as Markdown and are syndicated to Medium, so the site
 
 1. Copy `src/content/posts/_template.md` to `src/content/posts/<url-slug>/index.md` and put the post's images in the same folder. The folder name becomes the URL: `/articles/<url-slug>/`.
 2. Fill in the frontmatter. Set `draft: true` while writing: drafts show in `npm run dev` but stay out of the build.
-3. Write the body in Markdown. Use `##` and `###` for headings. An italic line straight after an image becomes its caption. Give code fences a language for syntax highlighting.
+3. Write the body in Markdown. Use `##` and `###` for headings. An italic line straight after an image becomes its caption. If a transparent image only reads on one theme, give it a backdrop: `![alt](./diagram.png "backdrop-light")` for dark artwork, `"backdrop-dark"` for light artwork, or `coverBackdrop` in the frontmatter for a cover. Give code fences a language for syntax highlighting.
 4. Publish on the site first. Then bring the post into Medium with **Import a story** (medium.com/p/import), which sets Medium's canonical link to this site, and add the Medium URL to `mediumUrl`.
 
 ## Connect

@@ -96,19 +96,19 @@ const structuredData = [
 >
   <ArticleNav profile={PROFILE} />
   <main>
-    <article class="pb-20 pt-12 sm:pt-20" aria-labelledby="article-title">
-      <header class="article-column">
+    <article class="article-page pb-20 pt-12 sm:pt-20" aria-labelledby="article-title">
+      <header class="article-column article-header">
         {data.tags.length > 0 && (
-          <p class="font-mono text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">
+          <p class="article-topics">
             {data.tags.map((tag, index) => <>{index > 0 && <span aria-hidden="true"> / </span>}<span>{tag}</span></>)}
           </p>
         )}
-        <h1 id="article-title" class="mt-4 font-head text-[clamp(2.25rem,6vw,3.5rem)] font-bold leading-[1.05] tracking-[-0.03em]">
+        <h1 id="article-title">
           {data.title}
         </h1>
-        <p class="mt-5 text-xl leading-snug text-muted-foreground sm:text-2xl">{data.description}</p>
+        <p class="article-subtitle">{data.description}</p>
 
-        <div class="mt-8 flex items-center gap-4 border-y-[length:var(--border-width)] border-border py-4">
+        <div class="article-byline">
           <img
             src="/nikhil-avatar.webp"
             alt=""
@@ -116,9 +116,9 @@ const structuredData = [
             height="48"
             class="size-12 shrink-0 border-[length:var(--border-width)] border-border bg-primary object-cover"
           />
-          <div class="min-w-0 leading-tight">
-            <a href="/" class="inline-flex min-h-0 font-head font-bold underline-offset-4 hover:underline">{PROFILE.name}</a>
-            <p class="mt-1 font-mono text-xs uppercase text-muted-foreground">
+          <div>
+            <a href="/">{PROFILE.name}</a>
+            <p>
               <span>{minutes} min read</span>
               <span aria-hidden="true"> · </span>
               <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
@@ -138,10 +138,11 @@ const structuredData = [
           <Image
             src={data.cover}
             widths={[700, 1050, 1400]}
-            sizes="(min-width: 50rem) 48rem, 100vw"
+            sizes="(min-width: 49rem) 45rem, 92vw"
             alt={data.coverAlt ?? ""}
             loading="eager"
             fetchpriority="high"
+            data-backdrop={data.coverBackdrop}
           />
         </figure>
       )}
@@ -150,20 +151,20 @@ const structuredData = [
         <Content />
       </div>
 
-      <footer class="article-column mt-16">
+      <footer class="article-column mt-16 sm:mt-20">
         {data.tags.length > 0 && (
           <ul class="flex flex-wrap gap-2" aria-label="Topics">
             {data.tags.map((tag) => (
-              <li class="border-[length:var(--border-width)] border-border bg-muted px-3 py-1 font-mono text-xs font-bold uppercase">{tag}</li>
+              <li class="border-[length:var(--border-width)] border-border bg-muted px-3 py-1 font-mono text-[0.8125rem] font-bold uppercase">{tag}</li>
             ))}
           </ul>
         )}
 
-        <section aria-labelledby="author-title" class="mt-10 border-[length:var(--border-width)] border-border bg-card p-6 shadow-md">
+        <section aria-labelledby="author-title" class="mt-10 border-[length:var(--border-width)] border-border bg-card p-5 shadow-md sm:p-6">
           <div class="flex items-center gap-4">
             <img src="/nikhil-avatar.webp" alt="" width="64" height="64" class="size-16 shrink-0 border-[length:var(--border-width)] border-border bg-primary object-cover" />
             <div>
-              <p class="font-mono text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">Written by</p>
+              <p class="font-mono text-[0.8125rem] font-bold uppercase tracking-[0.12em] text-muted-foreground">Written by</p>
               <h2 id="author-title" class="font-head text-2xl font-bold">{PROFILE.name}</h2>
             </div>
           </div>
@@ -182,13 +183,13 @@ const structuredData = [
           <nav aria-label="More writing" class="mt-10 grid gap-4 sm:grid-cols-2">
             {older && (
               <a href={postPath(older.id)} class="group block border-[length:var(--border-width)] border-border p-5 transition-colors hover:bg-muted">
-                <span class="font-mono text-xs font-bold uppercase text-muted-foreground">← Older</span>
+                <span class="font-mono text-[0.8125rem] font-bold uppercase text-muted-foreground">← Older</span>
                 <span class="mt-2 block font-head text-lg font-bold leading-tight">{older.data.title}</span>
               </a>
             )}
             {newer && (
               <a href={postPath(newer.id)} class="group block border-[length:var(--border-width)] border-border p-5 text-right transition-colors hover:bg-muted sm:col-start-2">
-                <span class="font-mono text-xs font-bold uppercase text-muted-foreground">Newer →</span>
+                <span class="font-mono text-[0.8125rem] font-bold uppercase text-muted-foreground">Newer →</span>
                 <span class="mt-2 block font-head text-lg font-bold leading-tight">{newer.data.title}</span>
               </a>
             )}

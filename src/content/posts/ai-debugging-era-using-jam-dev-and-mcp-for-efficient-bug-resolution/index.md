@@ -1,8 +1,9 @@
 ---
 title: "AI Debugging Era: Using jam.dev and MCP for Efficient Bug Resolution"
-description: "No matter how many AI tools get introduced to the software development process, debugging remains one of the most time-consuming and painful points of…"
+description: "I recorded a bug in Jam and used MCP to give Windsurf the clicks, console errors and network requests behind it. Here’s how I set that up."
 pubDate: 2026-03-14
-tags: ["Debugging", "Chrome Extension", "Artificial Intelligence", "MCP Server"]
+topics: ["AI", "Developer Tools", "Web"]
+tags: ["Debugging", "Chrome Extension", "AI", "MCP Server"]
 cover: "./image-01.png"
 coverAlt: "AI Debugging Era: Using jam.dev and MCP for Efficient Bug Resolution"
 mediumUrl: "https://nikhiladigaz.medium.com/ai-debugging-era-using-jam-dev-and-mcp-for-efficient-bug-resolution-68dc8f2cfa55"
@@ -40,7 +41,7 @@ If your QA or Operations team runs into a bug when using the platform, they can 
 
 Also, they offer a very generous free tier plan.
 
-![](./image-02.png)
+![Jam’s Starter plan allows 30 recordings per month of up to five minutes each. Team offers unlimited recordings of up to 15 minutes.](./image-02.png)
 _Pricing for jam.dev_
 
 Here’s an example jam.dev link that I recorded for a dummy app with intentional errors.
@@ -59,26 +60,26 @@ Let me show you how easy it is to connect your jam.dev tool with Windsurf.
 
 1.  First, add the MCP server to your Windsurf IDE. As soon as it’s added, a pop-up will appear asking you to authenticate. This will open a browser tab where you’ll be prompted to grant the required permissions from Jam.dev. Provide read/write access, approve the request, and continue with the setup.
 
-![](./image-03.png)
+![In Windsurf, choose MCP: Add Server, select HTTP, enter https://mcp.jam.dev/mcp and name the server Jam.](./image-03.png)
 _JAM MCP server config_
 
 2\. Once your connection is successful, you should be able to see this in your Settings -> Integrations -> AI agents section of Jam
 
-![](./image-04.png)
+![Jam’s Integrations tab lists two Windsurf connections under AI Agents.](./image-04.png)
 _Properly configured JAM MCP_
 
 That’s it! 🤩
 
 Now, to test this out. Ask your IDE to fetch the contents from the jam link.
 
-![](./image-05.png)
+![The Jam MCP response summarizes a 22-second recording with 10 network requests and 12 user actions.](./image-05.png)
 _Response from Windsurf (Claude Sonnet 4.5 model)_
 
 Isn’t this simple?! 🥳
 
 **Get a recording -> point your agents towards it -> ask them to fix it 🛠️**
 
-![](./image-06.png)
+![The agent identifies a failed network request in the Jam recording and proposes a change to App.jsx.](./image-06.png)
 _Windsurf fixing all errors after multiple MCP calls to JAM_
 
 ### Conclusion

@@ -2,8 +2,9 @@
   {
     "id": "port-to-port-tunnel",
     "title": "Port-to-port tunnel creation for secure remote access to networked devices",
-    "number": "US20240430231A1",
-    "description": "A system and method for creating secure, port-to-port tunnels between networked devices, enabling encrypted remote access to specific services without exposing an entire network.",
-    "url": "https://patents.google.com/patent/US20240430231A1/en"
+    "number": "US12500864B2",
+    "granted": "2025-12-16",
+    "description": "At Sclera, we built a way to reach a device behind a router without setting up port forwarding. A technician can connect to a single service on that device without getting access to the rest of the network.",
+    "url": "https://patents.google.com/patent/US12500864B2/en"
   }
 ]

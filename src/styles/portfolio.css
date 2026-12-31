@@ -19,7 +19,7 @@
     animation-name: ink;
   }
 
-  #stack li.entered, #stats .entered {
+  #stats .entered {
     animation: stamp 480ms var(--snap) var(--delay) backwards;
   }
 
@@ -30,10 +30,6 @@
 
   .brutal-star.entered {
     animation: twirl 12s linear infinite;
-  }
-
-  .stickers .entered img {
-    animation: sticker-hop 6s ease-in-out calc(800ms + var(--sticker) * 300ms) infinite;
   }
 
   .portrait {
@@ -72,11 +68,6 @@
 
   @keyframes float {
     50% { translate: 0 -9px; }
-  }
-
-  @keyframes sticker-hop {
-    5% { transform: translateY(-7px) rotate(6deg); }
-    10%, 100% { transform: none; }
   }
 
   @keyframes settle {

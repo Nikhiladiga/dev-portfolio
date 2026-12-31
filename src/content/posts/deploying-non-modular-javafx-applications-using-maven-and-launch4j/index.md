@@ -1,7 +1,8 @@
 ---
 title: "Deploying non-modular JavaFX applications using Maven and launch4j"
-description: "JavaFX is a software platform for creating and delivering desktop applications, as well as rich web applications that can run across a wide variety of…"
+description: "Package a non-modular JavaFX app for Windows. Use Maven to bundle the JAR and its dependencies, then wrap it in an executable with Launch4j."
 pubDate: 2021-05-23
+topics: ["Developer Tools"]
 tags: ["JavaFX", "Java", "Maven", "launch4j"]
 cover: "./image-01.png"
 coverAlt: "Deploying non-modular JavaFX applications using Maven and launch4j"
@@ -22,7 +23,7 @@ Since JavaFX was removed by oracle from JDK11 it is now maintained as an open so
 
 Create a maven project in your favorite IDE. I will be using IntelliJ, a.k.a best IDE for java 😏 , for this tutorial. Also, this tutorial works assuming that you have a JDK version ≥ 11.
 
-![](./image-02.png)
+![IntelliJ’s Maven project tree shows pom.xml at the root and java and resources under src/main.](./image-02.png)
 _This is what we will be starting with_
 
 Copy the following to your **pom.xml** file. These are the JavaFX dependencies which our application will utilize. You can also change the version of the dependencies. If you are using any external dependencies, even they can be listed here.
@@ -67,7 +68,7 @@ public class Main extends Application {
 
 Now if you try to execute the main method inside this class, you will be shown an error that might confuse you.
 
-![](./image-03.png)
+![The application exits with code 1 because JavaFX runtime components are missing.](./image-03.png)
 _JavaFX runtime components missing? 🤔_
 
 Relax. This error is common and usually you would have to download the JavaFX SDK to your system, add its path as an environmental variable and add extra VM options to your IDE to solve this. Phew! 😨
@@ -156,7 +157,7 @@ Remember to load maven changes once you have changed the maven file.
 
 ### Let’s create the jar file
 
-![](./image-04.png)
+![The package goal is selected under Lifecycle in IntelliJ’s Maven panel.](./image-04.png)
 _Maven tab on the right side < project name < Lifecycle < package_
 
 If you are not using IntelliJ, you can use the following command
@@ -185,7 +186,7 @@ Download launch4j from [here](https://sourceforge.net/projects/launch4j/files/la
 
 Once you install it, open it by double clicking on the exe file. The launch4j interface looks like this.
 
-![](./image-05.png)
+![Launch4j’s Basic tab has separate fields for the output executable and the input JAR.](./image-05.png)
 _launch4j GUI_
 
 Start by filling the details
@@ -202,26 +203,26 @@ There are a lot of other options which I will let you explore yourself. Some of 
 
 But before we move forward there is one more field which we need to fill.
 
-![](./image-06.png)
+![The JRE tab in Launch4j shows 1.6 in the minimum JRE version field.](./image-06.png)
 _Min JRE version in JRE tab_
 
 Before building an executable from the jar file, launch4j requires you to enter the minimum JRE version which is required by your application to execute properly.
 
 This is very helpful because in case your client’s system does not java, this automatically gives a popup pointing to the appropriate site.
 
-![](./image-07.png)
+![Launch4j reports that the application requires Java Runtime Environment 1.6.0 through 1.8.9.](./image-07.png)
 _You can change the contents of this dialogue box too!_
 
 Once you have entered the minimum JRE version, you are ready to create the executable file.
 
 Click on the **gear** icon and the following window will be opened.
 
-![](./image-08.png)
+![The Launch4j Save dialog asks where to store the XML configuration before building the executable.](./image-08.png)
 _This will save the xml file which contains the details that you have entered in the GUI_
 
 Name the file config and save it. launch4j requires this file to parse all the inputs that you have entered in their GUI. Once you save the file, your exe file will be created in the entered location.
 
-![](./image-09.png)
+![Launch4j’s build log confirms that it created test.exe.](./image-09.png)
 _Executable was successfully created_
 
 ## Further deployment

@@ -1,7 +1,8 @@
 ---
 title: "Production-grade feature flags using OpenFeature"
-description: "The first time you need a feature flag, the answer feels obvious: add a column to your database, or drop a value in your .env file. It works. You ship. Six…"
+description: "Route requests to different AI models by region using OpenFeature and flagd. Change the rules without redeploying your Node.js app."
 pubDate: 2026-04-26
+topics: ["Infrastructure", "AI"]
 tags: ["Node.js", "AI", "OpenFeature", "flagd"]
 cover: "./image-01.png"
 coverAlt: "Production-grade feature flags using OpenFeature"

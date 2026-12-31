@@ -10,7 +10,7 @@ const { pullRequests } = Astro.props;
 const date = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" });
 ---
 
-<section id="recent-pull-requests" aria-labelledby="pull-requests-title" class="scroll-mt-36 border-b-[length:var(--border-width)] border-border py-20 sm:py-28">
+<section id="recent-pull-requests" aria-labelledby="pull-requests-title" class="scroll-mt-20 md:scroll-mt-36 border-b-[length:var(--border-width)] border-border py-12 md:py-28">
   <div class="site-container">
     <p class="font-mono text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">04 / GitHub</p>
     <div class="mt-2 mb-8 flex flex-wrap items-center justify-between gap-3">
@@ -22,7 +22,7 @@ const date = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", tim
 
     <ol class="border-t-[length:var(--border-width)] border-border">
       {pullRequests.map(({ repository, number, title, status, openedAt }) => (
-        <li class="border-b-[length:var(--border-width)] border-border">
+        <li class="max-md:nth-[n+4]:hidden border-b-[length:var(--border-width)] border-border">
           <a href={`https://github.com/${repository}/pull/${number}`} target="_blank" rel="noreferrer" class="group grid grid-cols-[auto_1fr_auto] items-center gap-3 py-5 hover:bg-muted focus-visible:bg-muted md:grid-cols-[7rem_1fr_auto_auto] md:gap-6 md:px-2 md:py-7">
             <span class:list={[
               "inline-flex items-center justify-center gap-2 border-2 border-black px-2 py-1 font-mono text-xs font-bold text-black",

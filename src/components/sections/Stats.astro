@@ -1,5 +1,7 @@
 ---
+import { PROFILE } from "../../data/profile";
 import type { PortfolioStats } from "../../lib/types";
+import ExternalLinkIcon from "../ui/ExternalLinkIcon.astro";
 
 interface Props {
   stats: PortfolioStats;
@@ -7,20 +9,24 @@ interface Props {
 
 const { stats } = Astro.props;
 const items = [
-  { label: "Public repositories", value: stats.publicRepositories },
-  { label: "Patent", value: stats.patents },
-  { label: "Published articles", value: stats.articles },
+  { label: "Public repositories", value: stats.publicRepositories, href: `${PROFILE.links.github}?tab=repositories`, external: true },
+  { label: "Patent", value: stats.patents, href: "#patent" },
+  { label: "Published articles", value: stats.articles, href: "/articles/" },
 ];
 ---
 
 <section id="stats" aria-labelledby="stats-title" class="scroll-mt-36 border-b-[length:var(--border-width)] border-border bg-card">
   <h2 id="stats-title" class="sr-only">Portfolio at a glance</h2>
   <div class="site-container grid grid-cols-[1fr_auto_1fr] divide-x-[length:var(--border-width)] divide-border sm:grid-cols-3">
-    {items.map((item) => (
-      <div class="px-2 py-8 text-center sm:px-6 sm:text-left">
-        <p class="font-display text-4xl leading-none sm:text-5xl">{String(item.value).padStart(2, "0")}</p>
-        <p class="mt-3 font-mono text-[0.7rem] font-bold uppercase leading-snug text-muted-foreground sm:tracking-[0.1em]">{item.label}</p>
-      </div>
+    {items.map(({ label, value, href, external }) => (
+      <a href={href} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}
+        class="group px-2 py-5 text-center transition-colors hover:bg-muted focus-visible:bg-muted sm:px-6 sm:py-8 sm:text-left">
+        <p class="flex items-center justify-center gap-2 font-display text-4xl leading-none sm:justify-start sm:text-5xl">
+          {String(value).padStart(2, "0")}
+          {external ? <ExternalLinkIcon class="size-5" /> : <span aria-hidden="true" class="font-head text-xl font-bold">{href.startsWith("#") ? "↓" : "→"}</span>}
+        </p>
+        <p class="mt-3 font-mono text-[0.7rem] font-bold uppercase leading-snug text-muted-foreground underline-offset-4 group-hover:underline group-focus-visible:underline sm:tracking-[0.1em]">{label}</p>
+      </a>
     ))}
   </div>
 </section>

@@ -28,14 +28,11 @@ const { selector = ".article-body img, .article-cover img" } = Astro.props;
     connectedCallback() {
       const selector = this.dataset.selector ?? "";
       for (const image of document.querySelectorAll<HTMLImageElement>(selector)) {
-        if (image.closest("a")) continue;
+        if (!image.alt.trim() || image.closest("a")) continue;
         image.dataset.zoomable = "";
         image.tabIndex = 0;
         image.setAttribute("role", "button");
-        image.setAttribute(
-          "aria-label",
-          image.alt ? `Enlarge image: ${image.alt}` : "Enlarge image",
-        );
+        image.setAttribute("aria-label", `Enlarge image: ${image.alt}`);
         image.addEventListener("click", () => this.zoom(image));
         image.addEventListener("keydown", (event) => {
           if (event.key === "Enter" || event.key === " ") {

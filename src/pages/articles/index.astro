@@ -3,10 +3,21 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import ArticleNav from "../../components/sections/ArticleNav.astro";
 import Footer from "../../components/sections/Footer.astro";
 import ExternalLinkIcon from "../../components/ui/ExternalLinkIcon.astro";
+import RssLink from "../../components/ui/RssLink.astro";
+import type { WritingItem } from "../../lib/writing";
+import { TOPICS, words } from "../../lib/topics";
 import { PROFILE } from "../../data/profile";
 import { getWriting } from "../../lib/posts";
 
 const writing = await getWriting();
+const topics = TOPICS.filter((topic) => writing.some((item) => item.topics.includes(topic)));
+function searchIndex(item: WritingItem) {
+  // Index link text and captions without the URLs and asset filenames.
+  const body = item.body?.replace(/\]\([^)]+\)/g, "]").replace(/https?:\/\/\S+/g, "");
+  const text = [item.title, item.description, ...item.tags, ...item.topics, body].join(" ");
+  return [...new Set(words(text))].join(" ");
+}
+
 const formatDate = (date: Date) =>
   new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(date);
 ---
@@ -16,17 +27,39 @@ const formatDate = (date: Date) =>
   description="Articles by Nikhil Adiga on AI interfaces, infrastructure, developer tools and workflows."
 >
   <ArticleNav profile={PROFILE} />
-  <main>
-    <section aria-labelledby="writing-title" class="site-container py-16 sm:py-24">
-      <p class="font-mono text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">Notes from my work</p>
-      <h1 id="writing-title" class="mt-2 font-display text-5xl uppercase leading-none sm:text-7xl">Writing</h1>
-      <p class="prose-width mt-6 text-lg text-muted-foreground">
-        Practical notes on AI interfaces, infrastructure, developer workflows, and things worth building twice.
-      </p>
+  <main id="main-content" tabindex="-1">
+    <section aria-labelledby="writing-title" class="site-container py-10 sm:py-16">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h1 id="writing-title" class="font-display text-[clamp(2.125rem,11vw,3rem)] uppercase leading-none sm:text-7xl">Writing</h1>
+        <RssLink />
+      </div>
 
-      <ol class="mt-12 border-t-[length:var(--border-width)] border-border">
+      <div id="article-filters" hidden class="mt-6 sm:mt-8">
+        <label class="flex items-center gap-3 border-[length:var(--border-width)] border-border bg-card px-4 shadow-md focus-within:outline-3 focus-within:outline-offset-4 focus-within:outline-ring">
+          <svg width="22" height="22" class="shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <circle cx="10" cy="10" r="7" /><path d="m15 15 7 7" />
+          </svg>
+          <input id="article-search" type="search" aria-label="Search articles" placeholder="Search articles…" class="w-full py-3 text-lg placeholder:text-muted-foreground focus-visible:outline-none!" />
+        </label>
+        <div role="group" aria-label="Filter by topic" class="mt-5 flex flex-wrap gap-2">
+          {["All", ...topics].map((topic) => (
+            <button type="button" value={topic} aria-pressed={topic === "All"}
+              class="cursor-pointer border-2 border-border bg-card px-2 text-[0.8125rem] font-bold hover:bg-muted sm:px-3 sm:text-sm aria-pressed:bg-foreground aria-pressed:text-background">
+              {topic}
+            </button>
+          ))}
+        </div>
+        <div class="mt-2 flex min-h-11 items-center justify-between gap-2">
+          <p role="status" class="font-mono text-sm font-bold"></p>
+          <button type="button" id="clear-filters" hidden class="cursor-pointer font-bold underline underline-offset-4 hover:bg-muted">Clear filters</button>
+        </div>
+      </div>
+
+      <ol class="mt-2 border-t-[length:var(--border-width)] border-border">
         {writing.map((item) => (
-          <li class="border-b-[length:var(--border-width)] border-border">
+          <li data-topics={item.topics.join("|")}
+            data-search={searchIndex(item)}
+            class="border-b-[length:var(--border-width)] border-border">
             <a
               href={item.href}
               target={item.external ? "_blank" : undefined}
@@ -55,7 +88,60 @@ const formatDate = (date: Date) =>
           </li>
         ))}
       </ol>
+      <p id="no-results" hidden class="py-12 text-center text-xl font-medium">Try a different keyword or choose another topic.</p>
     </section>
   </main>
   <Footer profile={PROFILE} topHref="#top" />
 </BaseLayout>
+
+<script>
+  import { matchesSearch, words } from "../../lib/topics";
+
+  const filters = document.querySelector<HTMLElement>("#article-filters")!;
+  const search = filters.querySelector("input")!;
+  const buttons = [...filters.querySelectorAll<HTMLButtonElement>("[aria-pressed]")];
+  const clear = filters.querySelector<HTMLButtonElement>("#clear-filters")!;
+  const status = filters.querySelector('[role="status"]')!;
+  const empty = document.querySelector<HTMLElement>("#no-results")!;
+  const rows = document.querySelectorAll<HTMLElement>("li[data-search]");
+  const url = new URL(location.href);
+  search.value = url.searchParams.get("q") ?? "";
+  let topic = buttons.find((button) => button.value === url.searchParams.get("topic"))?.value ?? "All";
+
+  function filterArticles() {
+    const query = search.value.trim();
+    const terms = words(query);
+    let count = 0;
+    for (const row of rows) {
+      const matchesTopic = topic === "All" || row.dataset.topics!.split("|").includes(topic);
+      row.hidden = !matchesTopic || !matchesSearch(row.dataset.search!, terms);
+      if (!row.hidden) count++;
+    }
+    for (const button of buttons) button.setAttribute("aria-pressed", String(button.value === topic));
+    status.textContent = count === 1 ? "1 article" : `${count} articles`;
+    clear.hidden = !query && topic === "All";
+    empty.hidden = count > 0;
+
+    if (query) url.searchParams.set("q", query);
+    else url.searchParams.delete("q");
+    if (topic !== "All") url.searchParams.set("topic", topic);
+    else url.searchParams.delete("topic");
+    history.replaceState(history.state, "", url);
+  }
+
+  search.addEventListener("input", filterArticles);
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      topic = button.value;
+      filterArticles();
+    });
+  }
+  clear.addEventListener("click", () => {
+    search.value = "";
+    topic = "All";
+    filterArticles();
+    search.focus();
+  });
+  filterArticles();
+  filters.hidden = false;
+</script>

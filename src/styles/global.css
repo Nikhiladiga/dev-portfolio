@@ -109,6 +109,10 @@ body {
   overflow-x: clip;
 }
 
+#main-content {
+  scroll-margin-top: 5rem;
+}
+
 :where(p, a, h1, h2, h3, code) {
   overflow-wrap: anywhere;
 }
@@ -282,43 +286,37 @@ body {
   margin-top: 2.5rem;
 }
 
-/* Table of contents (src/components/ui/ArticleToc.astro). It sits in the right
- * margin, ending in line with the site header, and only appears once that
- * margin is wide enough; the column itself never moves to make room. */
+/* Collapse the outline into the article column when there is no side margin. */
 .article-content {
   position: relative;
 }
 
 .article-toc {
-  display: none;
+  width: min(100% - 2 * var(--article-gutter), var(--article-width));
+  margin: 1.5rem auto 0;
 }
 
 @media screen and (min-width: 78rem) {
   .article-toc {
-    display: block;
     position: absolute;
     inset-block: 0;
     left: calc(50% + var(--article-width) / 2 + 2.5rem);
     width: 13rem;
+    margin: 0;
   }
 }
 
-/* Framed like a code block. The title stays put if the list has to scroll. */
 .article-toc-panel {
   position: sticky;
   top: 6.5rem;
-  display: flex;
-  flex-direction: column;
-  max-height: calc(100vh - 8.5rem);
   border: 2px solid var(--line);
   background: var(--card);
   box-shadow: 4px 4px 0 var(--article-shadow);
 }
 
-.article-toc p {
-  flex-shrink: 0;
+.article-toc summary {
+  cursor: pointer;
   padding: 0.625rem 0.875rem;
-  border-bottom: 2px solid var(--line);
   background: var(--a4);
   color: var(--on-a4);
   font-family: "Space Mono", monospace;
@@ -330,6 +328,8 @@ body {
 }
 
 .article-toc ul {
+  border-top: 2px solid var(--line);
+  max-height: calc(100dvh - 12rem);
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -340,7 +340,7 @@ body {
 
 .article-toc a {
   display: block;
-  min-height: 0;
+  min-height: 44px;
   padding: 0.625rem 0.875rem;
   color: var(--article-text);
   font-size: 0.875rem;

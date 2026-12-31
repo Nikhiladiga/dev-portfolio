@@ -1,7 +1,8 @@
 ---
 title: "Measure your internet speed programmatically."
-description: "You may have used tools like Ookla or the speed test by Google to check your internet speed or troubleshoot your connection. But have you ever wondered how…"
+description: "Build a speed test in React with M-Lab’s ndt7 client. Measure uploads and downloads over WebSockets and display the results in Mbps."
 pubDate: 2024-10-11
+topics: ["Web"]
 tags: ["Speed Test", "NDT", "WebSocket", "React"]
 cover: "./image-01.png"
 coverAlt: "Measure your internet speed programmatically."

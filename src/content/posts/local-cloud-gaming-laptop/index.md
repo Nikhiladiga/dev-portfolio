@@ -1,14 +1,15 @@
 ---
 title: "I Turned My Old Gaming Laptop Into a Local Cloud for My MacBook"
-description: "PostgreSQL, Redis, Typesense, and even a small embedding model now run on a gaming laptop from 2018, while my MacBook continues talking to localhost."
+description: "I moved PostgreSQL, Redis, Typesense and an embedding model to my old gaming laptop. A few TCP tunnels let my MacBook keep talking to localhost."
 pubDate: 2026-09-06
+topics: ["Infrastructure", "Personal"]
 tags: ["Cloud", "Homelab"]
 mediumUrl: "https://nikhiladigaz.medium.com/i-turned-my-old-gaming-laptop-into-a-local-cloud-for-my-macbook-7fc4e0018916"
 ---
 
 _PostgreSQL, Redis, Typesense, and even a small embedding model now run on a gaming laptop from 2018, while my MacBook continues talking to_ _localhost._
 
-![](./image-01.png)
+![A MacBook connects through tcptunnel to a gaming laptop running databases, search and a local model.](./image-01.png)
 
 I have an Acer Predator Helios 300 from 2018. Eight years ago, it was a beast capable of running AAA titles in ultra settings 🔥
 
@@ -48,7 +49,7 @@ None of these services are actually running on my Mac anymore.
 
 The setup is straightforward. My MacBook runs the application code while the Predator runs the required infrastructure.
 
-![](./image-02.png)
+![The MacBook forwards local ports over the LAN to PostgreSQL, Redis, Typesense and Ollama on the Acer laptop.](./image-02.png)
 
 I didn’t even need to install Linux on my Predator, the existing Windows 10 does the job. I installed Docker Desktop and ran this simple docker-compose.yml file.
 

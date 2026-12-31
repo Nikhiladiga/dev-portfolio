@@ -6,8 +6,10 @@ title: "Your article title"
 description: "One or two sentences that say what the reader will get from this."
 pubDate: 2026-12-13
 # updatedDate: 2026-12-20
+# Choose relevant filters from AI, Developer Tools, Infrastructure, Web, Mobile and Personal.
+topics: ["Developer Tools"]
 tags: ["Topic", "Another topic"]
-# Optional cover image, shown above the article and on social cards.
+# Optional cover. Without one the site generates a sharing card from the title.
 # cover: "./cover.png"
 # coverAlt: "What the image shows"
 # For a transparent cover: "light" if its artwork is dark, "dark" if it is light.

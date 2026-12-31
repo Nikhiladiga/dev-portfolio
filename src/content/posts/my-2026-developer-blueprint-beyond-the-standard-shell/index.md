@@ -1,7 +1,8 @@
 ---
 title: "My 2026 Developer Blueprint: Beyond the Standard Shell"
-description: "When I decided to start writing in Medium, I always told myself that I would not be the person who would write clickbait articles like here’s why X is dead” ❌"
+description: "Five tools I used in 2026, from moving files between machines with Croc to prototyping interfaces with Google Stitch and writing code with Kilo Code."
 pubDate: 2026-03-22
+topics: ["Developer Tools", "Personal"]
 tags: ["Terminal", "Developer", "Claude Code", "Productivity"]
 mediumUrl: "https://nikhiladigaz.medium.com/my-2026-developer-blueprint-beyond-the-standard-shell-364675fb35c1"
 ---
@@ -22,7 +23,7 @@ The AI integration of [Warp](https://www.warp.dev/) (Warp AI) is the first one t
 
 It’s built in Rust, it’s GPU-accelerated, and it finally makes the terminal feel like it belongs in 2026. It finally makes the terminal feel like it belongs in 2026.
 
-![](./image-02.png)
+![Warp generates an scp command that uses a PEM key and a custom port, then explains each argument.](./image-02.png)
 _This is crazy! 🤯_
 
 ### 2\. Croc: Peer-to-Peer Without the Cloud 🐊
@@ -33,7 +34,7 @@ I was honestly tired of uploading Excel files and other data to Google Drive jus
 
 It handles end-to-end encryption (PAKE) and NAT traversal automatically. No cloud storage, no public links, and no "permission requested" emails. It’s the closest thing we have to a digital hand-off 📑
 
-![](./image-03.gif)
+![Two terminals show croc sending a file from one machine and receiving it on the other with a shared code.](./image-03.gif)
 _So easy 🚀_
 
 ### 3\. DIA: The Agentic Browser 🤖
@@ -44,7 +45,7 @@ It treats the web as a set of data points it can reason across. It has a “Skil
 
 PS: It supports vertical tabs ✨🤌
 
-![](./image-04.png)
+![Dia’s chat sidebar compares two badminton players while a match plays on YouTube.](./image-04.png)
 _You can chat about youtube videos! 🤩_
 
 ### 4\. Google Stitch: Vibe Design for Engineers 👨‍🎨
@@ -55,7 +56,7 @@ It doesn’t just give you a picture; it outputs production-ready code. It also 
 
 And no, designers are not finished 😅
 
-![](./image-05.png)
+![Google Stitch lays out the product listing, checkout and order screens for a laptop shopping app.](./image-05.png)
 _Came up with the entire design for a dummy mobile app idea in minutes! 🔥_
 
 ### 5\. Kilo Code: Sovereignty in Coding 💻
@@ -68,7 +69,7 @@ Of course, there’s a long way to go before this becomes as good as Claude Code
 
 Also, I love the real-time token usage statistics in the right sidebar ❤️
 
-![](./image-06.png)
+![Kilo Code explains a React project in the editor while the sidebar tracks context and token usage.](./image-06.png)
 _Kilo code in action 🤖_
 
 ### Conclusion

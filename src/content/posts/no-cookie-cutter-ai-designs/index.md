@@ -1,7 +1,8 @@
 ---
 title: "Say NO to cookie-cutter AI designs"
-description: "By no means am I a world-class designer. I mostly love working with backend, but I enjoy working on frontend now and then. Exploring new frameworks and…"
+description: "I asked Antigravity to build the same settings page twice. See what changed when I gave it a DESIGN.md file with typography, colour and layout rules."
 pubDate: 2026-05-09
+topics: ["AI", "Web"]
 tags: ["Design", "AI"]
 cover: "./image-01.png"
 coverAlt: "Say NO to cookie-cutter AI designs"
@@ -40,7 +41,7 @@ I decided to test this using Antigravity IDE, which is built to be deeply contex
 
 ### **The “Before” (No DESIGN.md)**
 
-![](./image-02.png)
+![Before DESIGN.md, the profile page uses a blue sidebar selection and separate cards for the avatar and form.](./image-02.png)
 _Before DESIGN.md_
 
 Overall, this is a very functional but very boring design with no proper “flow.”
@@ -55,7 +56,7 @@ npx getdesign@latest add bmw
 
 Once done, I used the same prompt but specified that it strictly follow the guidelines in the DESIGN.md file. Here’s how the output looked.
 
-![](./image-03.png)
+![After DESIGN.md, the profile page uses a single column, subtle dividers and a blue Save button at the bottom.](./image-03.png)
 _After DESIGN.md 🚀_
 
 -   **Immediate brand identity**
@@ -71,7 +72,7 @@ One of the real power moves is adding your DESIGN.md as a global/workspace rule 
 
 This transforms DESIGN.md from a reference document into actual IDE infrastructure. The design system becomes part of the tool, not just a file in your repo.
 
-![](./image-04.png)
+![An Always On editor rule tells the agent to read DESIGN.md before working on UI tasks.](./image-04.png)
 _Antigravity workspace rule to use DESIGN.md_
 
 > One practical note: Antigravity’s workspace rules have a **12,000 character limit**, so don’t try to paste your entire DESIGN.md in, just point to it. One line telling the agent to read and follow the file before any UI work is enough.

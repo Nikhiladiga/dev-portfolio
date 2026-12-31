@@ -1,5 +1,6 @@
 import readingTime from "reading-time";
 import type { Article } from "./types";
+import type { Topic } from "./topics";
 
 /** One entry in a list of writing: a post on this site or a Medium story. */
 export interface WritingItem {
@@ -8,6 +9,8 @@ export interface WritingItem {
   description?: string;
   href: string;
   external: boolean;
+  topics: Topic[];
+  body?: string;
   pubDate: Date;
   tags: string[];
   readingMinutes?: number;
@@ -15,6 +18,7 @@ export interface WritingItem {
 
 export interface LocalPostSummary {
   id: string;
+  topics: Topic[];
   title: string;
   description: string;
   pubDate: Date;
@@ -54,6 +58,8 @@ export function mergeWriting(
     description: post.description,
     href: postPath(post.id),
     external: false,
+    topics: post.topics,
+    body: post.body,
     pubDate: post.pubDate,
     tags: post.tags,
     readingMinutes: minutesToRead(post.body),
@@ -65,6 +71,7 @@ export function mergeWriting(
       title: article.title,
       href: article.url,
       external: true,
+      topics: [],
       pubDate: article.pubDate,
       tags: article.tags,
       readingMinutes: article.readingMinutes,

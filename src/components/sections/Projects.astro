@@ -1,83 +1,41 @@
 ---
 import type { Project } from "../../lib/types";
-import ExternalLinkIcon from "../ui/ExternalLinkIcon.astro";
+import type { WritingItem } from "../../lib/writing";
+import ProjectCard from "../ui/ProjectCard.astro";
+import MobileDetails from "../ui/MobileDetails.astro";
 import Star from "../ui/Star.astro";
 
 interface Props {
   projects: Project[];
+  writing: WritingItem[];
 }
 
-const { projects } = Astro.props;
-const ordered = [
-  ...projects.filter((project) => project.websiteUrl),
-  ...projects.filter((project) => !project.websiteUrl),
-];
+const { projects, writing } = Astro.props;
+const published = new Set(writing.filter((item) => !item.external).map((item) => item.id));
+const featuredIds = ["create-typesense-app", "openboard", "subtly"];
+const featured = featuredIds.map((id) => projects.find((project) => project.id === id));
+const others = projects.filter((project) => !featuredIds.includes(project.id));
 ---
 
-<section id="projects" aria-labelledby="projects-title" class="scroll-mt-36 border-b-[length:var(--border-width)] border-border bg-muted py-20 sm:py-28">
+<section id="projects" aria-labelledby="projects-title" class="scroll-mt-20 md:scroll-mt-36 border-b-[length:var(--border-width)] border-border bg-muted py-12 md:py-28">
   <div class="site-container">
     <div class="mb-10 flex flex-wrap items-end justify-between gap-6">
       <div>
-        <p class="font-mono text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">03 / Selected work</p>
+        <p class="font-mono text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">01 / Selected work</p>
         <h2 id="projects-title" class="mt-2 font-display text-5xl uppercase leading-none sm:text-7xl">Projects</h2>
       </div>
       <div class="hidden min-[420px]:block"><Star class="text-6xl sm:text-8xl" /></div>
     </div>
 
-    <div class="grid gap-7 md:grid-cols-2">
-      {ordered.map((project) => (
-        <article class:list={[
-          "flex flex-col border-[length:var(--border-width)] border-border bg-card shadow-md",
-          project.websiteUrl && "md:col-span-2 md:flex-row md:even:flex-row-reverse md:divide-x-[length:var(--border-width)] md:even:divide-x-reverse md:divide-border",
-        ]}>
-          {project.websiteUrl && (
-            <img
-              src={`/projects/${project.id}.svg`}
-              alt=""
-              width="600"
-              height="360"
-              loading="lazy"
-              class="w-full border-b-[length:var(--border-width)] border-border md:w-[45%] md:border-b-0"
-            />
-          )}
-          <div class:list={["flex flex-1 flex-col p-6", project.websiteUrl && "lg:p-10"]}>
-            <h3 class:list={["font-display text-3xl text-balance uppercase leading-none", project.websiteUrl && "lg:text-5xl"]}>{project.title}</h3>
-            <p class:list={["mt-4 max-w-[52ch] text-muted-foreground", project.websiteUrl && "lg:text-lg"]}>{project.description}</p>
-
-            <ul class="mt-6 flex flex-wrap gap-2" aria-label={`${project.title} technologies`}>
-              {project.technologies.map((technology) => (
-                <li class="border-2 border-border bg-background px-2 py-1 font-mono text-[0.65rem] font-bold uppercase">{technology}</li>
-              ))}
-            </ul>
-
-            <div class="mt-auto flex flex-wrap items-center gap-4 pt-6 font-head font-bold">
-              {project.websiteUrl && (
-                <a href={project.websiteUrl} target="_blank" rel="noreferrer" class="inline-flex items-center gap-1 border-2 border-border bg-primary px-3 text-primary-foreground shadow-sm hover:bg-primary-hover">
-                  Visit website <ExternalLinkIcon /><span class="sr-only"> for {project.title}</span>
-                </a>
-              )}
-              <a href={project.repositoryUrl} target="_blank" rel="noreferrer" class="inline-flex items-center gap-1 underline decoration-2 underline-offset-4 hover:bg-primary hover:text-primary-foreground">
-                GitHub <ExternalLinkIcon /><span class="sr-only"> for {project.title}</span>
-              </a>
-              {project.demoUrl && (
-                <a href={project.demoUrl} target="_blank" rel="noreferrer" class="inline-flex items-center gap-1 underline decoration-2 underline-offset-4 hover:bg-primary hover:text-primary-foreground">
-                  Live demo <ExternalLinkIcon /><span class="sr-only"> for {project.title}</span>
-                </a>
-              )}
-              {project.npmUrl && (
-                <a href={project.npmUrl} target="_blank" rel="noreferrer" class="inline-flex items-center gap-1 underline decoration-2 underline-offset-4 hover:bg-primary hover:text-primary-foreground">
-                  npm <ExternalLinkIcon /><span class="sr-only"> for {project.title}</span>
-                </a>
-              )}
-              {project.chromeWebStoreUrl && (
-                <a href={project.chromeWebStoreUrl} target="_blank" rel="noreferrer" class="inline-flex items-center gap-1 underline decoration-2 underline-offset-4 hover:bg-primary hover:text-primary-foreground">
-                  Chrome Web Store <ExternalLinkIcon /><span class="sr-only"> for {project.title}</span>
-                </a>
-              )}
-            </div>
+    <div class="grid gap-7">
+      {featured.map((project) => project && <ProjectCard {project} {published} featured />)}
+      {others.length > 0 && (
+        <MobileDetails expand="View all projects" collapse="Show fewer projects">
+          <div class="mt-5 grid gap-7 md:mt-0 md:grid-cols-2">
+            {others.map((project) => <ProjectCard {project} {published} />)}
           </div>
-        </article>
-      ))}
+        </MobileDetails>
+      )}
     </div>
   </div>
 </section>

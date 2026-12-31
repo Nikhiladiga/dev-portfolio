@@ -1,5 +1,5 @@
 ---
-import type { PROFILE } from "../../data/profile";
+import { PERSONAL_PAGES, type PROFILE } from "../../data/profile";
 import DownloadIcon from "../ui/DownloadIcon.astro";
 import ExternalLinkIcon from "../ui/ExternalLinkIcon.astro";
 
@@ -39,6 +39,11 @@ const links = [
 
     <div class="mt-14 flex flex-wrap items-center justify-between gap-5 border-t-[length:var(--border-width)] border-black pt-5 font-mono text-xs font-bold uppercase">
       <p>© {year} {profile.name}. Built with Astro.</p>
+      <nav aria-label="Personal pages" class="flex flex-wrap gap-x-5">
+        {PERSONAL_PAGES.map(({ label, href }) => (
+          <a href={href} class="py-3 underline decoration-2 underline-offset-4">{label}</a>
+        ))}
+      </nav>
       <a href={topHref} class="min-h-11 py-3 underline decoration-2 underline-offset-4">Back to top ↑</a>
     </div>
   </div>

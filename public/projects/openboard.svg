@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
+  <defs>
+    <pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse">
+      <circle cx="7" cy="7" r="1.5" fill="#9984d0"/>
+    </pattern>
+    <g id="card" stroke="#12101f" stroke-width="3">
+      <rect width="104" height="53" rx="5"/>
+      <path d="M12 15h71m-71 10h46" fill="none"/>
+      <circle cx="88" cy="38" r="6" fill="#fff"/>
+    </g>
+  </defs>
+  <path fill="#d9caff" d="M0-240H600V600H0z"/>
+  <path fill="url(#dots)" d="M0-240H600V600H0z"/>
+  <g stroke="#12101f" stroke-width="4" stroke-linejoin="round">
+    <g transform="translate(54 78) rotate(-4 181 100)">
+      <rect width="373" height="211" x="7" y="7" rx="10" fill="#12101f"/>
+      <rect width="373" height="211" rx="10" fill="white"/>
+      <path fill="#12101f" d="M1 35H372V10Q372 1 362 1H10Q1 1 1 10Z"/>
+      <path d="M20 18h1m13 0h1m13 0h1" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+      <path d="M127 55v138m119-138v138" stroke-width="2" stroke-dasharray="5 5"/>
+      <path d="M16 58h50m71 0h60m59 0h42"/>
+      <use href="#card" x="15" y="72" fill="#ffcd60"/>
+      <use href="#card" x="15" y="136" fill="#ff9dbd"/>
+      <use href="#card" x="135" y="72" fill="#04d9ff"/>
+      <use href="#card" x="255" y="72" fill="#94efb3"/>
+    </g>
+    <g transform="translate(391 44) rotate(7 72 136)">
+      <rect width="145" height="268" x="7" y="7" rx="21" fill="#12101f"/>
+      <rect width="145" height="268" rx="21" fill="#fff"/>
+      <rect x="48" y="9" width="49" height="7" rx="4" fill="#12101f"/>
+      <path d="M22 38h61m-61 9h36m-9 206h47"/>
+      <use href="#card" x="21" y="62" fill="#ffcd60"/>
+      <use href="#card" x="21" y="126" fill="#ff9dbd"/>
+      <circle cx="72" cy="215" r="18" fill="#04d9ff"/>
+      <path d="M63 215h18m-9-9v18"/>
+    </g>
+    <g transform="translate(331 245)">
+      <circle r="52" cx="5" cy="5" fill="#12101f"/>
+      <circle r="52" fill="#04d9ff"/>
+      <path fill="none" stroke-width="7" d="M-29-3A30 30 0 0 1 26-15m-18-1 20 4 2-21M29 3A30 30 0 0 1-26 15m18 1-20-4-2 21"/>
+    </g>
+  </g>
+</svg>

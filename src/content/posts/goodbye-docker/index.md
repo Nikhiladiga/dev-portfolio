@@ -1,7 +1,8 @@
 ---
 title: "Goodbye Docker*"
-description: "If you’re a Mac user, it might be time to say goodbye to Docker* (terms and conditions apply). Apple just released v1.0.0 of their native containers open…"
+description: "I moved PostgreSQL and Typesense from Docker to Apple’s container tool on my Mac. Here’s what changed with memory use, networking and volume mounts."
 pubDate: 2026-07-03
+topics: ["Infrastructure", "Developer Tools"]
 tags: ["Docker", "Containers"]
 cover: "./image-01.jpg"
 coverAlt: "Goodbye Docker*"
@@ -28,7 +29,7 @@ Let’s see how we can convert existing Docker containers to Apple containers.
 
 I have two containers in my system currently. A [PostgreSQL](https://www.postgresql.org/) database container and a [Typesense](https://typesense.org/) search engine container. Currently, I’m using Docker Engine to run these containers, and this is how much memory it’s consuming 😰
 
-![](./image-02.png)
+![Activity Monitor shows Docker’s virtual machine using 7.81 GB of memory.](./image-02.png)
 _Docker Desktop destroying my RAM 🔪_
 
 Let’s switch both to use Apple containers and see if it makes a difference. One great thing about Apple containers is that it’s [**OCI**](https://opencontainers.org/) **(Open Containers Initiative) compliant**, i.e., you can pull and run standard Docker/OCI images just fine. No need to build projects and create containers from scratch.
@@ -100,7 +101,7 @@ Because these micro-VMs are isolated, they don’t share the host network’s st
 
 I checked the memory usage after running the containers using the container stats command, and the difference was massive! 🔥
 
-![](./image-03.png)
+![Container statistics show PostgreSQL using about 157 MiB and Typesense about 120 MiB.](./image-03.png)
 
 Like everything in life, this is not perfect. Let’s see what’s lacking in Apple containers 🫠
 

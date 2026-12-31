@@ -1,4 +1,5 @@
 import { z } from "astro/zod";
+import { TOPICS } from "./lib/topics";
 
 const httpsUrl = z
   .url()
@@ -8,6 +9,7 @@ export const projectSchema = z.object({
   title: z.string().min(1),
   description: z.string().min(1),
   repositoryUrl: httpsUrl,
+  articleId: z.string().regex(/^[a-z0-9-]+$/).optional(),
   websiteUrl: httpsUrl.optional(),
   demoUrl: httpsUrl.optional(),
   npmUrl: httpsUrl.optional(),
@@ -18,6 +20,7 @@ export const projectSchema = z.object({
 export const patentSchema = z.object({
   title: z.string().min(1),
   number: z.string().min(1),
+  granted: z.iso.date(),
   description: z.string().min(1),
   url: httpsUrl,
 });
@@ -53,6 +56,7 @@ export function createPostSchema<Image extends z.ZodType>(image: () => Image) {
       description: z.string().min(1).max(200),
       pubDate: z.coerce.date(),
       updatedDate: z.coerce.date().optional(),
+      topics: z.array(z.enum(TOPICS)).default([]),
       tags: z.array(z.string().min(1)).max(6).default([]),
       cover: image().optional(),
       coverAlt: z.string().optional(),

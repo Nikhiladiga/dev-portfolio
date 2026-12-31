@@ -1,7 +1,8 @@
 ---
 title: "Why I Switched from Herdr to T3 Code"
-description: "Claude Code, Codex and a local Qwen model in one window"
+description: "I switched to T3 Code to use Claude Code, Codex and a local Qwen model in one window. Here’s how I run agents on my old laptop and check in from my phone."
 pubDate: 2026-12-13
+topics: ["Developer Tools", "AI", "Personal"]
 tags: ["OpenAI", "Claude Code", "T3 Code", "AI Orchestration"]
 mediumUrl: "https://nikhiladigaz.medium.com/why-i-switched-from-herdr-to-t3-code-ee25c6988aa3"
 ---

@@ -38,7 +38,7 @@ This repository holds the source code for my personal website at **[nikhiladiga.
 | | |
 |---|---|
 | 🧑‍💻 **Experience** | Typesense · Vinyl Equity · Sclera |
-| 📜 **Patent** | [US20240430231A1: Port-to-port tunnel creation for secure remote access to networked devices](https://patents.google.com/patent/US20240430231A1/en) |
+| 📜 **Patent** | Co-inventor of [US12500864B2 — Port-to-port tunnel creation for secure remote access to networked devices](https://patents.google.com/patent/US12500864B2/en), granted December 16, 2025. |
 | 📦 **npm packages** | [`create-typesense-app`](https://www.npmjs.com/package/create-typesense-app) · [`react-wsx`](https://www.npmjs.com/package/react-wsx) |
 | ✍️ **Writing** | [Articles](https://nikhiladiga.in/articles/) on AI, Docker, CI/CD, and homelabs, also syndicated to [Medium](https://nikhiladigaz.medium.com) |
 

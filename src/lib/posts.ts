@@ -26,10 +26,26 @@ export async function getWriting(): Promise<WritingItem[]> {
       title: data.title,
       description: data.description,
       pubDate: data.pubDate,
+      topics: data.topics,
       tags: data.tags,
       body: body ?? "",
       mediumUrl: data.mediumUrl,
     })),
     medium.map(({ data }) => data),
   );
+}
+
+/** Prefer specific shared tags, then shared topics. Newest wins ties. */
+export function relatedPosts(post: Post, posts: Post[]): Post[] {
+  return posts
+    .filter((other) => other.id !== post.id)
+    .map((other) => ({
+      other,
+      score: other.data.tags.filter((tag) => post.data.tags.includes(tag)).length * 3
+        + other.data.topics.filter((topic) => post.data.topics.includes(topic)).length,
+    }))
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map(({ other }) => other);
 }

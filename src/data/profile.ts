@@ -2,7 +2,7 @@ export const PROFILE = {
   name: "Nikhil Adiga",
   role: "Software Engineer",
   statement:
-    "Full-stack engineer building AI-powered products, developer tools, and search systems.",
+    "I build developer tools at Typesense. When I’m curious about how something works, I build my own version and write about it.",
   portrait: "/nikhil.webp",
   portraitAlt: "Nikhil Adiga",
   links: {
@@ -15,12 +15,16 @@ export const PROFILE = {
 
 export const NAV_ITEMS = [
   { label: "Home", href: "#home" },
-  { label: "Stack", href: "#stack" },
-  { label: "Experience", href: "#experience" },
   { label: "Projects", href: "#projects" },
+  { label: "Writing", href: "#writing" },
+  { label: "Experience", href: "#experience" },
   { label: "Pull requests", href: "#recent-pull-requests" },
   { label: "Patent", href: "#patent" },
-  { label: "Writing", href: "#writing" },
+] as const;
+
+export const PERSONAL_PAGES = [
+  { label: "Setup", href: "/setup/" },
+  { label: "Gaming", href: "/gaming/" },
 ] as const;
 
 export const EXPERIENCE = [
@@ -68,24 +72,4 @@ export const EXPERIENCE = [
     ],
     technologies: ["Typesense", "React", "Spring Boot", "MySQL", "JavaFX"],
   },
-] as const;
-
-export const STACK = [
-  { name: "React", logo: "react" },
-  { name: "TypeScript", logo: "typescript" },
-  { name: "Next.js", logo: "nextjs" },
-  { name: "Astro", logo: "astro" },
-  { name: "Node.js", logo: "nodejs" },
-  { name: "Python", logo: "python" },
-  { name: "Java", logo: "java" },
-  { name: "Spring Boot", logo: "springboot" },
-  { name: "Typesense", logo: "typesense" },
-  { name: "Express", logo: "express" },
-  { name: "RabbitMQ", logo: "rabbitmq" },
-  { name: "PostgreSQL", logo: "postgresql" },
-  { name: "MongoDB", logo: "mongodb" },
-  { name: "Redis", logo: "redis" },
-  { name: "Docker", logo: "docker" },
-  { name: "AWS", logo: "aws" },
-  { name: "Git", logo: "git" },
 ] as const;

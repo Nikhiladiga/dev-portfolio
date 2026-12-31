@@ -116,19 +116,16 @@ it("renders the career history as crawlable content", () => {
 
 it("features three illustrated projects and keeps the remaining projects accessible", () => {
   const projects = $("#projects article");
-  expect(projects).toHaveLength(8);
+  expect(projects).toHaveLength(5);
   expect(projects.has("img").find("h3").map((_, el) => $(el).text()).get()).toEqual([
     "Create Typesense App", "OpenBoard for iPhone", "Subtly",
   ]);
-  expect($("#projects details article")).toHaveLength(5);
+  expect($("#projects details article")).toHaveLength(2);
   expect($("#projects details summary").text()).toContain("View all projects");
   for (const img of projects.find("img").toArray()) {
     expect(statSync(`dist${$(img).attr("src")}`).isFile()).toBe(true);
   }
   expect(projects.text()).not.toMatch(/Stars|Forks|Watchers/i);
-  const streetView = projects.has('a[href="https://github.com/Nikhiladiga/google-street-view-clone"]');
-  expect(streetView.find("img")).toHaveLength(0);
-  expect(streetView.find('a[href="https://nikhiladiga.github.io/google-street-view-clone/"]').text()).toContain("Live demo");
   const store = $('#project-subtly a[href="https://chromewebstore.google.com/detail/subtly/bmghahodmkipfeoaiifgclbpghhlcbcm"]');
   expect(store.text()).toContain("Chrome Web Store");
   for (const [repo, site] of [
@@ -140,16 +137,20 @@ it("features three illustrated projects and keeps the remaining projects accessi
   }
 });
 
-it("connects project cards and their articles in both directions", () => {
-  for (const [project, slug] of [
+it("keeps sample apps in their tutorials and out of Projects", () => {
+  for (const [repo, slug] of [
     ["google-street-view-clone", "creating-a-google-street-view-clone-using-react-photo-sphere-viewer"],
     ["react-speedtest", "measure-your-internet-speed-programmatically"],
     ["ios-http-server", "running-an-http-server-inside-your-ios-app"],
   ]) {
-    expect($(`#project-${project} a[href="/articles/${slug}/"]`)).toHaveLength(1);
+    expect($(`#project-${repo}`)).toHaveLength(0);
     const page = load(readFileSync(`dist/articles/${slug}/index.html`, "utf8"));
-    expect(page(`article a[href="/#project-${project}"]`)).toHaveLength(1);
+    expect(page('article a[href^="/#project-"]')).toHaveLength(0);
+    expect(page(`.article-body a[href="https://github.com/Nikhiladiga/${repo}"]`)).toHaveLength(1);
   }
+});
+
+it("keeps the astrology article independent of Projects", () => {
   const astrologyPost = load(readFileSync(
     "dist/articles/i-built-my-dad-a-kannada-astrology-app-for-his-phone/index.html", "utf8",
   ));

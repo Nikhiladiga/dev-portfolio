@@ -46,10 +46,14 @@ This repository holds the source code for my personal website at **[nikhiladiga.
 
 - **[Create Typesense App](https://typesense.github.io/create-typesense-app/)** builds a typo-tolerant search UI in one command. [Source code](https://github.com/typesense/create-typesense-app)
 - **[Subtly](https://getsubtly.pages.dev/)** lets you style subtitles across six streaming services in Chrome. [Source code](https://github.com/Nikhiladiga/subtly)
-- **[Google Street View Clone](https://nikhiladiga.github.io/google-street-view-clone/)** lets you explore three connected 360° panoramas. [Source code](https://github.com/Nikhiladiga/google-street-view-clone)
 - **[React WSX](https://github.com/Nikhiladiga/react-wsx)**: a typed React WebSocket component with connection lifecycle callbacks and configurable automatic reconnection.
 - **[WebKitGTK Kiosk App](https://github.com/Nikhiladiga/webkitgtk-kiosk-app)**: a single-window Linux kiosk application written in C++.
-- **[iOS HTTP Server](https://github.com/Nikhiladiga/ios-http-server)**: a lightweight HTTP server running on iOS with Telegraph.
+
+### Sample apps from my tutorials
+
+- [iOS HTTP Server](https://nikhiladiga.in/articles/running-an-http-server-inside-your-ios-app/) · [Source code](https://github.com/Nikhiladiga/ios-http-server)
+- [React Speedtest](https://nikhiladiga.in/articles/measure-your-internet-speed-programmatically/) · [Demo](https://nikhiladiga.github.io/react-speedtest/) · [Source code](https://github.com/Nikhiladiga/react-speedtest)
+- [Google Street View Clone](https://nikhiladiga.in/articles/creating-a-google-street-view-clone-using-react-photo-sphere-viewer/) · [Demo](https://nikhiladiga.github.io/google-street-view-clone/) · [Source code](https://github.com/Nikhiladiga/google-street-view-clone)
 
 ### Tech stack
 

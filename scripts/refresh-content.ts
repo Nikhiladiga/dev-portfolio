@@ -12,8 +12,13 @@ import {
 import type { Article, GitHubSnapshot } from "../src/lib/types";
 
 const GITHUB_PROFILE_URL = "https://api.github.com/users/Nikhiladiga";
-const GITHUB_REPOSITORIES_URL =
-  "https://api.github.com/users/Nikhiladiga/repos?sort=updated&per_page=100";
+const PULL_REQUESTS_URL = "https://api.github.com/search/issues?" + new URLSearchParams({
+  q: "is:pr is:public author:Nikhiladiga -user:Nikhiladiga draft:false (is:open OR is:merged)",
+  advanced_search: "true",
+  sort: "created",
+  order: "desc",
+  per_page: "5",
+});
 const MEDIUM_FEED_URL = "https://medium.com/feed/@nikhiladigaz";
 
 const githubProfileSchema = z.object({
@@ -21,17 +26,21 @@ const githubProfileSchema = z.object({
   public_repos: z.number().int().nonnegative(),
 });
 
-const githubRepositorySchema = z.object({
-  name: z.string().min(1),
-  html_url: z.url(),
-  stargazers_count: z.number().int().nonnegative(),
-  forks_count: z.number().int().nonnegative(),
-  watchers_count: z.number().int().nonnegative(),
-  fork: z.boolean(),
-  archived: z.boolean(),
+const pullRequestSearchSchema = z.object({
+  incomplete_results: z.literal(false),
+  items: z.array(z.object({
+    repository_url: z.string()
+      .startsWith("https://api.github.com/repos/")
+      .transform((url) => url.slice("https://api.github.com/repos/".length))
+      .refine((repo) => !repo.toLowerCase().startsWith("nikhiladiga/")),
+    number: z.number(),
+    title: z.string(),
+    created_at: z.string(),
+    state: z.enum(["open", "closed"]),
+    draft: z.literal(false),
+    pull_request: z.object({ merged_at: z.iso.datetime().nullable() }),
+  })),
 });
-
-const projectCatalogSchema = z.array(z.object({ id: z.string().min(1) }));
 
 function decodeEntities(value: string): string {
   const named: Record<string, string> = {
@@ -168,47 +177,7 @@ export function parseMediumFeed(xml: string): Article[] {
     .slice(0, 10);
 }
 
-export function buildGitHubSnapshot(
-  profileInput: unknown,
-  repositoriesInput: unknown,
-  projectIds: readonly string[],
-): GitHubSnapshot {
-  const profile = githubProfileSchema.parse(profileInput);
-  const repositories = z.array(githubRepositorySchema).parse(repositoriesInput);
-  const selected = new Set(projectIds);
-  const seen = new Set<string>();
-  const statistics: GitHubSnapshot["repositories"] = [];
-
-  for (const repository of repositories) {
-    if (
-      !selected.has(repository.name) ||
-      repository.fork ||
-      repository.archived ||
-      seen.has(repository.name)
-    ) {
-      continue;
-    }
-    seen.add(repository.name);
-
-    const stats = {
-      id: repository.name,
-      stars: repository.stargazers_count,
-      forks: repository.forks_count,
-      watchers: repository.watchers_count,
-    };
-    if (stats.stars > 0 || stats.forks > 0 || stats.watchers > 0) {
-      statistics.push(stats);
-    }
-  }
-
-  return githubSnapshotSchema.parse({
-    publicRepositories: profile.public_repos,
-    repositories: statistics,
-  });
-}
-
 export interface RefreshOptions {
-  projectCatalogPath: string;
   githubSnapshotPath: string;
   articleSnapshotPath: string;
   fetchImpl?: typeof fetch;
@@ -269,33 +238,36 @@ export async function refreshContent(options: RefreshOptions): Promise<void> {
     headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   }
 
-  const projectCatalog = projectCatalogSchema.parse(
-    JSON.parse(await readFile(options.projectCatalogPath, "utf8")),
-  );
-  const [profileResponse, repositoriesResponse, mediumResponse] =
-    await Promise.all([
-      checkedResponse(
-        fetchImpl(GITHUB_PROFILE_URL, { headers, signal: signal() }),
-        "GitHub profile",
-      ),
-      checkedResponse(
-        fetchImpl(GITHUB_REPOSITORIES_URL, { headers, signal: signal() }),
-        "GitHub repositories",
-      ),
-      checkedResponse(
-        fetchImpl(MEDIUM_FEED_URL, {
-          headers: { Accept: "application/rss+xml, application/xml;q=0.9" },
-          signal: signal(),
-        }),
-        "Medium",
-      ),
-    ]);
+  const [profileResponse, pullRequestsResponse, mediumResponse] = await Promise.all([
+    checkedResponse(
+      fetchImpl(GITHUB_PROFILE_URL, { headers, signal: signal() }),
+      "GitHub profile",
+    ),
+    checkedResponse(
+      fetchImpl(PULL_REQUESTS_URL, { headers, signal: signal() }),
+      "GitHub pull requests",
+    ),
+    checkedResponse(
+      fetchImpl(MEDIUM_FEED_URL, {
+        headers: { Accept: "application/rss+xml, application/xml;q=0.9" },
+        signal: signal(),
+      }),
+      "Medium",
+    ),
+  ]);
 
-  const github = buildGitHubSnapshot(
-    await profileResponse.json(),
-    await repositoriesResponse.json(),
-    projectCatalog.map(({ id }) => id),
-  );
+  const profile = githubProfileSchema.parse(await profileResponse.json());
+  const { items } = pullRequestSearchSchema.parse(await pullRequestsResponse.json());
+  const github: GitHubSnapshot = githubSnapshotSchema.parse({
+    publicRepositories: profile.public_repos,
+    pullRequests: items.map((item) => ({
+      repository: item.repository_url,
+      number: item.number,
+      title: item.title,
+      status: item.pull_request.merged_at ? "merged" : item.state,
+      openedAt: item.created_at,
+    })),
+  });
   const articles = parseMediumFeed(await mediumResponse.text());
   if (articles.length === 0) {
     throw new Error("Medium feed contained no valid articles");
@@ -330,7 +302,6 @@ const isDirectExecution =
 
 if (isDirectExecution) {
   await refreshContent({
-    projectCatalogPath: resolve("src/content/projects/catalog.json"),
     githubSnapshotPath: resolve("src/content/github/snapshot.json"),
     articleSnapshotPath: resolve("src/content/articles/snapshot.json"),
   });

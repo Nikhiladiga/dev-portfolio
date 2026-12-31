@@ -3,7 +3,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  buildGitHubSnapshot,
   parseMediumFeed,
   refreshContent,
 } from "../../scripts/refresh-content";
@@ -55,68 +54,32 @@ it("preserves string values and normalizes XML entities and markup", () => {
   ]);
 });
 
-it("maps selected non-fork non-archived GitHub repositories", () => {
-  const snapshot = buildGitHubSnapshot(
-    { login: "Nikhiladiga", public_repos: 38 },
-    [
-      {
-        name: "selected",
-        html_url: "https://github.com/Nikhiladiga/selected",
-        stargazers_count: 3,
-        forks_count: 1,
-        watchers_count: 3,
-        fork: false,
-        archived: false,
-      },
-      {
-        name: "forked",
-        html_url: "https://github.com/Nikhiladiga/forked",
-        stargazers_count: 9,
-        forks_count: 0,
-        watchers_count: 9,
-        fork: true,
-        archived: false,
-      },
-      {
-        name: "zero",
-        html_url: "https://github.com/Nikhiladiga/zero",
-        stargazers_count: 0,
-        forks_count: 0,
-        watchers_count: 0,
-        fork: false,
-        archived: false,
-      },
-    ],
-    ["selected", "forked", "zero"],
-  );
-
-  expect(snapshot).toEqual({
-    publicRepositories: 38,
-    repositories: [{ id: "selected", stars: 3, forks: 1, watchers: 3 }],
-  });
-});
-
 describe("refreshContent", () => {
+  const pullRequest = {
+    repository_url: "https://api.github.com/repos/typesense/code-samples",
+    number: 26,
+    title: "Keep sync tests inside each Node.js sample",
+    created_at: "2026-12-22T11:39:40Z",
+    state: "open",
+    draft: false,
+    pull_request: { merged_at: null },
+  };
+  const search = { incomplete_results: false, items: [pullRequest] };
+
   async function fixture() {
     const directory = await mkdtemp(join(tmpdir(), "portfolio-refresh-"));
     temporaryDirectories.push(directory);
-    const projectCatalogPath = join(directory, "projects.json");
     const githubSnapshotPath = join(directory, "github.json");
     const articleSnapshotPath = join(directory, "articles.json");
-    const originalGitHub = '[{"id":"profile","publicRepositories":1,"repositories":[]}]\n';
+    const originalGitHub = '[{"id":"profile","publicRepositories":1}]\n';
     const originalArticles = '[{"id":"old","title":"Old","url":"https://medium.com/old","pubDate":"2025-01-01","tags":[]}]\n';
 
     await Promise.all([
-      writeFile(
-        projectCatalogPath,
-        '[{"id":"selected","title":"Selected","description":"Selected project","repositoryUrl":"https://github.com/Nikhiladiga/selected","technologies":["TypeScript"]}]\n',
-      ),
       writeFile(githubSnapshotPath, originalGitHub),
       writeFile(articleSnapshotPath, originalArticles),
     ]);
 
     return {
-      projectCatalogPath,
       githubSnapshotPath,
       articleSnapshotPath,
       originalGitHub,
@@ -128,17 +91,15 @@ describe("refreshContent", () => {
     const paths = await fixture();
     const responses = [
       Response.json({ login: "Nikhiladiga", public_repos: 38 }),
-      Response.json([
-        {
-          name: "selected",
-          html_url: "https://github.com/Nikhiladiga/selected",
-          stargazers_count: 3,
-          forks_count: 1,
-          watchers_count: 3,
-          fork: false,
-          archived: false,
-        },
-      ]),
+      Response.json({
+        ...search,
+        items: [pullRequest, {
+          ...pullRequest,
+          number: 25,
+          state: "closed",
+          pull_request: { merged_at: "2026-12-23T01:00:00Z" },
+        }],
+      }),
       new Response(
         "<rss><channel><item><guid>new</guid><title>New</title><link>https://medium.com/new</link><pubDate>2026-02-01</pubDate></item></channel></rss>",
       ),
@@ -146,15 +107,31 @@ describe("refreshContent", () => {
 
     await refreshContent({
       ...paths,
-      fetchImpl: async () => responses.shift()!,
+      fetchImpl: async (url) => {
+        if (String(url).startsWith("https://api.github.com/search/issues?")) {
+          const params = new URL(String(url)).searchParams;
+          expect(params.get("q")).toBe("is:pr is:public author:Nikhiladiga -user:Nikhiladiga draft:false (is:open OR is:merged)");
+          expect(params.get("sort")).toBe("created");
+          expect(params.get("order")).toBe("desc");
+          expect(params.get("per_page")).toBe("5");
+        }
+        return responses.shift()!;
+      },
     });
 
     expect(JSON.parse(await readFile(paths.githubSnapshotPath, "utf8"))).toEqual([
       {
         id: "profile",
         publicRepositories: 38,
-        repositories: [
-          { id: "selected", stars: 3, forks: 1, watchers: 3 },
+        pullRequests: [
+          {
+            repository: "typesense/code-samples",
+            number: 26,
+            title: pullRequest.title,
+            status: "open",
+            openedAt: pullRequest.created_at,
+          },
+          expect.objectContaining({ number: 25, status: "merged" }),
         ],
       },
     ]);
@@ -170,11 +147,32 @@ describe("refreshContent", () => {
     ]);
   });
 
+  it.each([
+    { ...search, incomplete_results: true },
+    { ...search, items: [{ ...pullRequest, repository_url: "https://api.github.com/repos/Nikhiladiga/subtly" }] },
+    { ...search, items: [{ ...pullRequest, draft: true }] },
+    { ...search, items: [{ ...pullRequest, state: "closed" }] },
+    { ...search, items: [] },
+  ])("preserves the last snapshot for incomplete or ineligible PR results %#", async (result) => {
+    const paths = await fixture();
+    const responses = [
+      Response.json({ login: "Nikhiladiga", public_repos: 38 }),
+      Response.json(result),
+      new Response(await readFile("tests/fixtures/medium-feed.xml", "utf8")),
+    ];
+    await expect(refreshContent({
+      ...paths,
+      fetchImpl: async () => responses.shift()!,
+    })).rejects.toThrow();
+    expect(await readFile(paths.githubSnapshotPath, "utf8")).toBe(paths.originalGitHub);
+    expect(await readFile(paths.articleSnapshotPath, "utf8")).toBe(paths.originalArticles);
+  });
+
   it("leaves both snapshots untouched when a source is malformed", async () => {
     const paths = await fixture();
     const responses = [
       Response.json({ login: "Nikhiladiga", public_repos: 38 }),
-      Response.json([]),
+      Response.json(search),
       new Response("<not-rss />"),
     ];
 
@@ -197,7 +195,7 @@ describe("refreshContent", () => {
     const paths = await fixture();
     const responses = [
       Response.json({ login: "Nikhiladiga", public_repos: 38 }),
-      Response.json([]),
+      Response.json(search),
       new Response(
         "<rss><channel><item><guid>new</guid><title>New</title><link>https://medium.com/new</link><pubDate>2026-02-01</pubDate></item>",
       ),

@@ -39,18 +39,17 @@ This repository holds the source code for my personal website at **[nikhiladiga.
 |---|---|
 | 🧑‍💻 **Experience** | Typesense · Vinyl Equity · Sclera |
 | 📜 **Patent** | [US20240430231A1: Port-to-port tunnel creation for secure remote access to networked devices](https://patents.google.com/patent/US20240430231A1/en) |
-| 🔍 **Open source** | Contributor to [Typesense](https://github.com/typesense/typesense) and [Ministack](https://github.com/ministackorg/ministack), an open-source LocalStack alternative |
 | 📦 **npm packages** | [`create-typesense-app`](https://www.npmjs.com/package/create-typesense-app) · [`react-wsx`](https://www.npmjs.com/package/react-wsx) |
 | ✍️ **Writing** | [Articles](https://nikhiladiga.in/articles/) on AI, Docker, CI/CD, and homelabs, also syndicated to [Medium](https://nikhiladigaz.medium.com) |
 
 ### Featured projects
 
-- **[Create Typesense App](https://github.com/Nikhiladiga/create-typesense-app)**: a CLI that scaffolds a complete typo-tolerant search UI with Next.js, React InstantSearch, Typesense, Docker, and seeded sample data.
+- **[Create Typesense App](https://typesense.github.io/create-typesense-app/)** builds a typo-tolerant search UI in one command. [Source code](https://github.com/typesense/create-typesense-app)
+- **[Subtly](https://getsubtly.pages.dev/)** lets you style subtitles across six streaming services in Chrome. [Source code](https://github.com/Nikhiladiga/subtly)
 - **[React WSX](https://github.com/Nikhiladiga/react-wsx)**: a typed React WebSocket component with connection lifecycle callbacks and configurable automatic reconnection.
 - **[Google Street View Clone](https://github.com/Nikhiladiga/google-street-view-clone)**: a Street View experience built with React and react-photo-sphere-viewer.
 - **[WebKitGTK Kiosk App](https://github.com/Nikhiladiga/webkitgtk-kiosk-app)**: a single-window Linux kiosk application written in C++.
 - **[iOS HTTP Server](https://github.com/Nikhiladiga/ios-http-server)**: a lightweight HTTP server running on iOS with Telegraph.
-- **[React Speedtest](https://github.com/Nikhiladiga/react-speedtest)**: a browser internet speed test built on the ndt7 client.
 
 ### Tech stack
 

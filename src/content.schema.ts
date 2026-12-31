@@ -8,15 +8,10 @@ export const projectSchema = z.object({
   title: z.string().min(1),
   description: z.string().min(1),
   repositoryUrl: httpsUrl,
-  demoUrl: httpsUrl.optional(),
+  websiteUrl: httpsUrl.optional(),
+  npmUrl: httpsUrl.optional(),
+  chromeWebStoreUrl: httpsUrl.optional(),
   technologies: z.array(z.string().min(1)).min(1),
-});
-
-export const ossSchema = z.object({
-  title: z.string().min(1),
-  role: z.string().min(1),
-  description: z.string().min(1),
-  url: httpsUrl,
 });
 
 export const patentSchema = z.object({
@@ -26,16 +21,15 @@ export const patentSchema = z.object({
   url: httpsUrl,
 });
 
-export const repositoryStatsSchema = z.object({
-  id: z.string().min(1),
-  stars: z.number().int().nonnegative(),
-  forks: z.number().int().nonnegative(),
-  watchers: z.number().int().nonnegative(),
-});
-
 export const githubSnapshotSchema = z.object({
   publicRepositories: z.number().int().nonnegative(),
-  repositories: z.array(repositoryStatsSchema),
+  pullRequests: z.array(z.object({
+    repository: z.string().regex(/^[\w.-]+\/[\w.-]+$/),
+    number: z.number().int().positive(),
+    title: z.string().trim().min(1),
+    status: z.enum(["open", "merged"]),
+    openedAt: z.iso.datetime(),
+  })).min(1).max(5),
 });
 
 export const articleSchema = z.object({

@@ -189,8 +189,8 @@ The **`error`** callback handles any errors that occur during the test.
 
 I’ve chosen to skip the CSS code for this tutorial as it’s not what we are focusing on. This is what the final output looks like.
 
-![](./image-02.gif)
-_Network speedtest output_
+![Speedtest showing 44.24 Mbps download and 50.17 Mbps upload with orange signal bars.](./speedtest.png)
+_The original results in the updated [Speedtest app](https://nikhiladiga.github.io/react-speedtest/)._
 
 If you’re worried about the correctness of the result, don’t be! I have verified the download and upload speed values from this library with multiple other speed test measuring platforms like [Ookla](https://www.speedtest.net/) & [fast.com](https://fast.com/#) by Netflix and the results are highly accurate.
 

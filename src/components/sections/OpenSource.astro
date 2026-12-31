@@ -19,7 +19,7 @@ const { work } = Astro.props;
 
     <div class="grid gap-6">
       {work.map((item, index) => (
-        <article class="group border-[length:var(--border-width)] border-border bg-card p-6 shadow-md transition-[transform,box-shadow] hover:-translate-x-1 hover:-translate-y-1 hover:shadow-lg sm:p-8">
+        <article class="group border-[length:var(--border-width)] border-border bg-card p-6 shadow-md transition-[translate,box-shadow] hover:-translate-x-1 hover:-translate-y-1 hover:shadow-lg sm:p-8">
           <div class="flex flex-wrap items-start justify-between gap-4">
             <p class="font-mono text-xs font-bold uppercase text-muted-foreground">Contribution / {String(index + 1).padStart(2, "0")}</p>
             <span class="border-[length:var(--border-width)] border-border bg-primary px-3 py-1 font-mono text-xs font-bold uppercase text-primary-foreground">{item.role}</span>

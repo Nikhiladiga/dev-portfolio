@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import "../styles/portfolio.css";
 import Navigation from "../components/sections/Navigation.astro";
 import Hero from "../components/sections/Hero.astro";
 import Stats from "../components/sections/Stats.astro";
@@ -12,7 +13,7 @@ import PatentSection from "../components/sections/Patent.astro";
 import Articles from "../components/sections/Articles.astro";
 import Footer from "../components/sections/Footer.astro";
 import { getWriting } from "../lib/posts";
-import { EXPERIENCE, NAV_ITEMS, PROFILE, STACK, TOOLING } from "../data/profile";
+import { EXPERIENCE, NAV_ITEMS, PROFILE, STACK } from "../data/profile";
 import type { OpenSourceWork, Patent, PortfolioStats, Project } from "../lib/types";
 
 const projects = (await getCollection("projects")).map(({ id, data }) => ({
@@ -57,7 +58,7 @@ const stats: PortfolioStats = {
   <main>
     <Hero profile={PROFILE} />
     <Stats {stats} />
-    <TechStack stack={STACK} tooling={TOOLING} />
+    <TechStack stack={STACK} />
     <Experience experience={EXPERIENCE} />
     <Projects projects={projectsWithStats} />
     <OpenSource work={openSource} />
@@ -66,3 +67,21 @@ const stats: PortfolioStats = {
   </main>
   <Footer profile={PROFILE} />
 </BaseLayout>
+
+<script>
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      let delay = 0;
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        (target as HTMLElement).style.setProperty("--delay", `${delay}ms`);
+        target.classList.add("entered");
+        delay = Math.min(delay + 45, 270);
+      }
+    });
+    document.querySelectorAll<HTMLElement>(
+      "main h2:not(.sr-only), .portrait, .brutal-star, #stats .font-display, #stack li, [data-career-entry], main article, #writing ol li, footer .font-display",
+    ).forEach((element) => observer.observe(element));
+  }
+</script>

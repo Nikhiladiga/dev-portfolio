@@ -77,14 +77,18 @@ it("emits a complete semantic portfolio shell", () => {
   expect($("#writing a").last().text()).toContain("See all articles");
 });
 
-it("renders the career timeline and snapshot statistics as crawlable content", () => {
+it("renders the career history and snapshot statistics as crawlable content", () => {
   const entries = $("#experience [data-career-entry]");
-  expect(entries).toHaveLength(4);
+  expect(entries).toHaveLength(3);
+  expect(entries.find(".year").map((_, el) => $(el).text().trim()).get()).toEqual([
+    "2026", "2025", "2020",
+  ]);
   expect(entries.eq(0).text()).toContain("Typesense");
-  expect(entries.eq(0).text()).toContain("Starting Nov 2026");
+  expect(entries.eq(0).text()).toContain("Nov 2026 – Present");
   expect(entries.eq(1).text()).toContain("Vinyl Equity");
+  expect(entries.eq(1).text()).toContain("Jan 2025 – Nov 2026");
   expect(entries.eq(2).text()).toContain("Sclera");
-  expect(entries.eq(3).text()).toContain("Access Research Labs");
+  expect(entries.eq(2).text()).toContain("Jan 2020 – Dec 2024");
 
   const statistics = $('[data-project-stats="visible"]');
   expect(statistics).toHaveLength(repositorySnapshot.length);
@@ -109,6 +113,7 @@ it("uses crawlable links, local SVG icons, and optimized portraits", () => {
   expect($('a[href="#projects"]').length).toBeGreaterThan(0);
   expect($('a[href="#experience"]').length).toBeGreaterThan(0);
   expect($('a[href="/resume.pdf"]').length).toBeGreaterThan(0);
+  expect(readFileSync("dist/resume.pdf")).toEqual(readFileSync("public/resume.pdf"));
   expect($('svg[data-external-link-icon="true"]').length).toBeGreaterThan(0);
   expect(html).not.toContain("↗");
 
@@ -340,5 +345,17 @@ describe("articles published on this site", () => {
   it("leaves drafts and the template out of the build", () => {
     expect(() => statSync("dist/articles/_template/index.html")).toThrow();
     expect(readFileSync("dist/sitemap-0.xml", "utf8")).not.toContain("_template");
+  });
+});
+
+it("pairs every stack label with a local logo and omits tooling", () => {
+  const stack = $("#stack");
+  expect(stack.text()).toContain("Typesense");
+  expect(stack.text()).not.toContain("Tooling");
+  expect(stack.find("li")).toHaveLength(17);
+  stack.find("li").each((_, item) => {
+    const logo = $(item).find("img");
+    expect(logo.attr("alt")).toBe("");
+    expect(readFileSync(`dist${logo.attr("src")}`, "utf8")).toContain("<svg");
   });
 });

@@ -21,7 +21,7 @@
 
 ## About me
 
-I'm **Nikhil Adiga**, a software engineer with 6+ years of experience shipping full-stack products, backend systems, and developer tooling. I work as a **Developer Experience Engineer** at **[Typesense](https://typesense.org)**. Before that I was a Senior Software Engineer at **Vinyl Equity** (now part of Morgan Stanley), Lead Software Engineer at **Sclera**, and Senior Software Engineer at **Access Research Labs**.
+I'm **Nikhil Adiga**, a software engineer with 6+ years of experience shipping full-stack products, backend systems, and developer tooling. I work as a **Developer Experience Engineer** at **[Typesense](https://typesense.org)**. Previously, I was a Senior Software Engineer at **Vinyl Equity** (now part of Morgan Stanley). At **Sclera**, I progressed from Senior Software Engineer to Lead Software Engineer.
 
 My work centres on:
 
@@ -37,7 +37,7 @@ This repository holds the source code for my personal website at **[nikhiladiga.
 
 | | |
 |---|---|
-| 🧑‍💻 **Experience** | Typesense · Vinyl Equity · Sclera · Access Research Labs |
+| 🧑‍💻 **Experience** | Typesense · Vinyl Equity · Sclera |
 | 📜 **Patent** | [US20240430231A1: Port-to-port tunnel creation for secure remote access to networked devices](https://patents.google.com/patent/US20240430231A1/en) |
 | 🔍 **Open source** | Contributor to [Typesense](https://github.com/typesense/typesense) and [Ministack](https://github.com/ministackorg/ministack), an open-source LocalStack alternative |
 | 📦 **npm packages** | [`create-typesense-app`](https://www.npmjs.com/package/create-typesense-app) · [`react-wsx`](https://www.npmjs.com/package/react-wsx) |

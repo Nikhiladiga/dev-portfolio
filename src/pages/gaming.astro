@@ -1,0 +1,38 @@
+---
+import PersonalLayout from "../layouts/PersonalLayout.astro";
+import { playing, finished } from "../data/games";
+---
+
+<PersonalLayout title="Gaming" description="My PS5 collection, from the game I’m playing now to the ones I’ve finished.">
+  <section aria-labelledby="playing" class="now-playing grid items-center gap-7 border-[length:var(--border-width)] border-border bg-primary p-6 text-primary-foreground shadow-lg sm:grid-cols-[1fr_30%] sm:gap-12 sm:p-10 lg:px-16">
+    <div>
+      <h2 id="playing" class="inline-flex items-center gap-3 bg-black px-4 py-2 font-mono text-sm font-bold uppercase tracking-wider text-white">
+        <span aria-hidden="true" class="size-3 rounded-full bg-primary"></span>Currently playing
+      </h2>
+      <h3 class="mt-6 font-display text-balance text-[clamp(2rem,5.6vw,4.875rem)] uppercase leading-[0.96] tracking-tight">{playing.title}</h3>
+    </div>
+    <img src={playing.cover} width="282" height="353" alt="" fetchpriority="high"
+      class="w-full max-w-64 -rotate-3 justify-self-center border-[3px] border-black shadow-[6px_6px_0_black]" />
+  </section>
+  <section aria-labelledby="finished" class="mt-16 sm:mt-20">
+    <div class="flex items-center justify-between gap-3 border-b-[length:var(--border-width)] border-border pb-5">
+      <h2 id="finished" class="font-display text-3xl uppercase leading-tight sm:text-5xl">Finished games</h2>
+      <span class="border-[length:var(--border-width)] border-border bg-primary px-3 py-1 font-mono text-xl font-bold text-primary-foreground">{finished.length}</span>
+    </div>
+    <ul class="mt-8 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 sm:gap-9 lg:grid-cols-4 xl:grid-cols-5">
+      {finished.map(({ title, cover }) => (
+        <li>
+          <img src={cover} width="270" height="360" alt="" loading="lazy" class="aspect-[3/4] w-full border-[length:var(--border-width)] border-border bg-card object-cover shadow-md" />
+          <h3 class="mt-4 text-balance text-lg font-bold leading-tight sm:text-xl">{title}</h3>
+        </li>
+      ))}
+    </ul>
+  </section>
+</PersonalLayout>
+
+<style>
+  .now-playing {
+    background-image: radial-gradient(#0002 1.3px, transparent 1.4px);
+    background-size: 10px 10px;
+  }
+</style>

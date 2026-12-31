@@ -1,7 +1,8 @@
 ---
 title: "Searching Millions of Records in Milliseconds: The Magic of Typesense"
-description: "Have you ever wondered how apps like Amazon and Flipkart can display super-fast search results across their vast catalog of products? Let me demystify that…"
+description: "Index a book catalogue in Typesense, run typo-tolerant searches with JavaScript and see how to keep the index in sync with your database."
 pubDate: 2025-12-25
+topics: ["Infrastructure", "Web"]
 tags: ["Typesense", "Search Engines", "AWS", "Node.js"]
 mediumUrl: "https://nikhiladigaz.medium.com/searching-millions-of-records-in-milliseconds-the-magic-of-typesense-540a58f36e29"
 ---
@@ -256,7 +257,7 @@ If you’re running this setup in production, you can also explore high availabi
 
 In cluster mode, Typesense will automatically replicate your entire dataset to all nodes in the cluster, automatically and continuously. Read and write API calls can be sent to any nodes in the cluster — read API calls will be served by the node that receives it, write API calls are automatically forwarded to the leader of the cluster internally. Unfortunately, the load balancing part should be handled by us on the client side based on the health and availability of nodes.
 
-![](./image-02.png)
+![A public load balancer routes requests to three private Node.js API servers connected to PostgreSQL and a three-node Typesense cluster.](./image-02.png)
 _sample prod setup for typesense_
 
 ### Performance Benchmarks

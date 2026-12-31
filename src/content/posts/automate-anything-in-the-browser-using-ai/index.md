@@ -1,7 +1,8 @@
 ---
 title: "Automate anything in the browser using AI 🤯"
-description: "“A very popular joke in the programming world is why spend 5 minutes doing something when you can spend 5 days automating it. But now you can reduce the time…"
+description: "I tested browser-use with Python and Playwright to see how an AI agent handles Gmail. The experiment also shows why the contents of a prompt matter."
 pubDate: 2025-03-01
+topics: ["AI", "Web"]
 tags: ["AI", "LangChain", "Browser Use", "Python"]
 cover: "./image-01.png"
 coverAlt: "browser-use + chromium + playwright = mind blown!"

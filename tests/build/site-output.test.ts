@@ -41,15 +41,15 @@ it("emits a complete semantic portfolio shell", () => {
   ).toEqual([
     "home",
     "stats",
-    "stack",
-    "experience",
     "projects",
+    "writing",
+    "experience",
     "recent-pull-requests",
     "patent",
-    "writing",
   ]);
   expect(html).toContain("Nikhil Adiga");
-  expect(html).toContain("US20240430231A1");
+  expect($("#patent a").attr("href")).toBe("https://patents.google.com/patent/US12500864B2/en");
+  expect($("#patent time").attr("datetime")).toBe("2025-12-16");
   expect(html).toContain("create-typesense-app");
   expect(html).toContain("webkitgtk-kiosk-app");
   const writingLinks = $("#writing ol a")
@@ -81,15 +81,28 @@ it("renders the recent pull requests in the GitHub snapshot as links", () => {
 });
 
 it("keeps navigation and statistics in sync with the remaining sections", () => {
+  const sections = $("main > section:not(#stats)").map((_, node) => `#${$(node).attr("id")}`).get();
+  expect($('header [data-menu-link][href^="#"]').map((_, el) => $(el).attr("href")).get()).toEqual(sections);
   expect($('a[href="#open-source"]')).toHaveLength(0);
   expect($("#stats p:last-child").map((_, el) => $(el).text()).get()).toEqual([
     "Public repositories", "Patent", "Published articles",
   ]);
+  expect($("#stats a").map((_, el) => $(el).attr("href")).get()).toEqual([
+    "https://github.com/Nikhiladiga?tab=repositories", "#patent", "/articles/",
+  ]);
+});
+
+it("introduces Nikhil's work and offers contact links in the hero", () => {
+  expect($("#home").text()).toContain("Typesense");
+  expect($('#home a[href="https://github.com/Nikhiladiga"]')).toHaveLength(1);
+  expect($('#home a[href*="linkedin.com/in/nikhil-adiga-"]')).toHaveLength(1);
 });
 
 it("renders the career history as crawlable content", () => {
   const entries = $("#experience [data-career-entry]");
   expect(entries).toHaveLength(3);
+  expect(entries.first().find("details")).toHaveLength(0);
+  expect(entries.slice(1).find("details summary")).toHaveLength(2);
   expect(entries.find(".year").map((_, el) => $(el).text().trim()).get()).toEqual([
     "2026", "2025", "2020",
   ]);
@@ -101,17 +114,22 @@ it("renders the career history as crawlable content", () => {
   expect(entries.eq(2).text()).toContain("Jan 2020 – Dec 2024");
 });
 
-it("shows two featured websites and a compact Street View card with a live demo", () => {
+it("features three illustrated projects and keeps the remaining projects accessible", () => {
   const projects = $("#projects article");
-  expect(projects).toHaveLength(6);
-  expect(projects.slice(0, 2).find("h3").map((_, el) => $(el).text()).get()).toEqual([
-    "Create Typesense App", "Subtly",
+  expect(projects).toHaveLength(8);
+  expect(projects.has("img").find("h3").map((_, el) => $(el).text()).get()).toEqual([
+    "Create Typesense App", "OpenBoard for iPhone", "Subtly",
   ]);
-  expect(projects.text()).not.toMatch(/Stars|Forks|Watchers|React Speedtest/i);
+  expect($("#projects details article")).toHaveLength(5);
+  expect($("#projects details summary").text()).toContain("View all projects");
+  for (const img of projects.find("img").toArray()) {
+    expect(statSync(`dist${$(img).attr("src")}`).isFile()).toBe(true);
+  }
+  expect(projects.text()).not.toMatch(/Stars|Forks|Watchers/i);
   const streetView = projects.has('a[href="https://github.com/Nikhiladiga/google-street-view-clone"]');
   expect(streetView.find("img")).toHaveLength(0);
   expect(streetView.find('a[href="https://nikhiladiga.github.io/google-street-view-clone/"]').text()).toContain("Live demo");
-  const store = projects.eq(1).find('a[href="https://chromewebstore.google.com/detail/subtly/bmghahodmkipfeoaiifgclbpghhlcbcm"]');
+  const store = $('#project-subtly a[href="https://chromewebstore.google.com/detail/subtly/bmghahodmkipfeoaiifgclbpghhlcbcm"]');
   expect(store.text()).toContain("Chrome Web Store");
   for (const [repo, site] of [
     ["typesense/create-typesense-app", "https://typesense.github.io/create-typesense-app/"],
@@ -119,8 +137,23 @@ it("shows two featured websites and a compact Street View card with a live demo"
   ]) {
     const project = projects.has(`a[href="https://github.com/${repo}"]`);
     expect(project.find(`a[href="${site}"]`)).toHaveLength(1);
-    expect(statSync(`dist${project.find("img").attr("src")}`).isFile()).toBe(true);
   }
+});
+
+it("connects project cards and their articles in both directions", () => {
+  for (const [project, slug] of [
+    ["google-street-view-clone", "creating-a-google-street-view-clone-using-react-photo-sphere-viewer"],
+    ["react-speedtest", "measure-your-internet-speed-programmatically"],
+    ["ios-http-server", "running-an-http-server-inside-your-ios-app"],
+  ]) {
+    expect($(`#project-${project} a[href="/articles/${slug}/"]`)).toHaveLength(1);
+    const page = load(readFileSync(`dist/articles/${slug}/index.html`, "utf8"));
+    expect(page(`article a[href="/#project-${project}"]`)).toHaveLength(1);
+  }
+  const astrologyPost = load(readFileSync(
+    "dist/articles/i-built-my-dad-a-kannada-astrology-app-for-his-phone/index.html", "utf8",
+  ));
+  expect(astrologyPost('article a[href^="/#project-"]')).toHaveLength(0);
 });
 
 it("links both tutorials to their live demos", () => {
@@ -210,6 +243,16 @@ it("copies fixed crawl and sharing assets into the build", () => {
   expect(statSync("dist/og.png").size).toBeGreaterThan(10_000);
 });
 
+it("provides working routes out of the static 404 page", () => {
+  const page = load(readFileSync("dist/404.html", "utf8"));
+  expect(page("h1").text()).toBe("Page not found");
+  expect(page('meta[name="robots"]').attr("content")).toBe("noindex");
+  expect(page("main a").map((_, link) => page(link).attr("href")).get()).toEqual([
+    "/", "/#projects", "/articles/",
+  ]);
+  expect(readFileSync("dist/sitemap-0.xml", "utf8")).not.toContain("/404");
+});
+
 it("keeps generated site URLs on the custom domain", () => {
   for (const path of [
     "dist/index.html",
@@ -255,7 +298,7 @@ it("ships a native theme control without framework islands", () => {
   expect($("astro-island")).toHaveLength(0);
   expect($("[data-theme-toggle]")).toHaveLength(1);
   expect($("canvas")).toHaveLength(0);
-  expect(html).not.toContain("three");
+  expect($("script").toString()).not.toContain("three");
 });
 
 describe("articles published on this site", () => {
@@ -277,6 +320,47 @@ describe("articles published on this site", () => {
       .map((_index, node) => Date.parse(index(node).attr("datetime")!))
       .get();
     expect(dates).toEqual([...dates].sort((left, right) => right - left));
+  });
+
+  it("indexes article text and exposes topic filters and the feed", () => {
+    const archive = load(readFileSync("dist/articles/index.html", "utf8"));
+    expect(archive('main a[href="/rss.xml"]')).toHaveLength(1);
+    expect(archive('#article-filters input[type="search"]')).toHaveLength(1);
+    expect(archive("#article-filters button[value]").map((_, el) => archive(el).val()).get()).toEqual([
+      "All", "AI", "Developer Tools", "Infrastructure", "Web", "Mobile", "Personal",
+    ]);
+    const row = archive('a[href="/articles/running-an-http-server-inside-your-ios-app/"]').closest("li");
+    expect(row.attr("data-topics")?.split("|")).toContain("Mobile");
+    expect(row.attr("data-search")).toContain("intellij");
+  });
+
+  it("gives each local article a distinct social image and related reading", () => {
+    const archive = load(readFileSync("dist/articles/index.html", "utf8"));
+    const paths = archive('main ol a[href^="/articles/"]').map((_, el) => archive(el).attr("href")!).get();
+    const images = new Set<string>();
+    for (const path of paths) {
+      const page = load(readFileSync(`dist${path}index.html`, "utf8"));
+      const image = page('meta[property="og:image"]').attr("content")!;
+      expect(page('meta[name="twitter:image"]').attr("content")).toBe(image);
+      const file = `dist${new URL(image).pathname}`;
+      expect(statSync(file).size).toBeGreaterThan(0);
+      expect(file).not.toBe("dist/og.png");
+      if (file.startsWith("dist/cards/")) {
+        expect(pngDimensions(file)).toEqual({ width: 1200, height: 630 });
+        expect(page('meta[property="og:image:alt"]').attr("content")).toContain(page("h1").text().trim());
+      }
+      images.add(image);
+      expect(page('article footer a[href="/rss.xml"]')).toHaveLength(1);
+      const related = page('[aria-labelledby="related-title"] a').map((_, el) => page(el).attr("href")!).get();
+      expect(new Set(related).size).toBeGreaterThanOrEqual(2);
+      expect(related.length).toBeLessThanOrEqual(3);
+      for (const href of related) {
+        expect(href).not.toBe(path);
+        expect(paths).toContain(href);
+        expect(page(`nav[aria-label="More writing"] a[href="${href}"]`)).toHaveLength(0);
+      }
+    }
+    expect(images.size).toBe(paths.length);
   });
 
   it("is its own canonical page with article metadata", () => {
@@ -309,6 +393,8 @@ describe("articles published on this site", () => {
   });
 
   it("renders the post as a readable article", () => {
+    expect(article('body > a[href="#main-content"]').text()).toBe("Skip to content");
+    expect(article('main#main-content[tabindex="-1"]')).toHaveLength(1);
     expect(article("h1")).toHaveLength(1);
     expect(article("h1").text().trim()).toBe("Goodbye Docker*");
     expect(article("main article .article-body h2, main article .article-body h3").length).toBeGreaterThan(0);
@@ -327,6 +413,7 @@ describe("articles published on this site", () => {
     expect(images.length).toBeGreaterThan(0);
     images.each((_index, node) => {
       expect(article(node).attr("src")).toMatch(/^\/_astro\//);
+      expect(article(node).attr("alt")).toMatch(/\S/);
     });
     expect(article(".article-body p:has(> img) > em").first().text()).toContain(
       "Docker Desktop destroying my RAM",
@@ -337,6 +424,7 @@ describe("articles published on this site", () => {
   });
 
   it("lists an article's headings in a table of contents", () => {
+    expect(article(".article-toc details summary").text()).toBe("On this page");
     const headings = article(".article-body :is(h2, h3)")
       .toArray()
       .map((node) => `#${article(node).attr("id")}`);
@@ -372,14 +460,27 @@ describe("articles published on this site", () => {
   });
 });
 
-it("pairs every stack label with a local logo and omits tooling", () => {
-  const stack = $("#stack");
-  expect(stack.text()).toContain("Typesense");
-  expect(stack.text()).not.toContain("Tooling");
-  expect(stack.find("li")).toHaveLength(17);
-  stack.find("li").each((_, item) => {
-    const logo = $(item).find("img");
-    expect(logo.attr("alt")).toBe("");
-    expect(readFileSync(`dist${logo.attr("src")}`, "utf8")).toContain("<svg");
-  });
+it("links the personal pages from the menu and footer and back to the portfolio", () => {
+  for (const path of ["/setup/", "/gaming/"]) {
+    expect($(`header [data-menu-link][href="${path}"]`)).toHaveLength(1);
+    expect($(`footer a[href="${path}"]`)).toHaveLength(1);
+    const page = load(readFileSync(`dist${path}index.html`, "utf8"));
+    expect(page("main h1")).toHaveLength(1);
+    expect(page('header a[href="/#projects"]').length).toBeGreaterThan(0);
+    expect(page('link[rel="canonical"]').attr("href")).toBe(`https://nikhiladiga.in${path}`);
+    for (const link of page('main a[href^="/"]').toArray()) {
+      expect(statSync(`dist${page(link).attr("href")}index.html`).isFile()).toBe(true);
+    }
+  }
+  const gaming = load(readFileSync("dist/gaming/index.html", "utf8"));
+  expect(gaming("main h2").map((_, el) => gaming(el).text().trim()).get()).toEqual([
+    "Currently playing", "Finished games",
+  ]);
+  expect(gaming('[aria-labelledby="playing"] h3').text()).toBeTruthy();
+  const games = gaming('[aria-labelledby="finished"] li');
+  expect(games.length).toBeGreaterThan(0);
+  expect(gaming("main img")).toHaveLength(games.length + 1);
+  for (const img of gaming("main img").toArray()) {
+    expect(statSync(`dist${gaming(img).attr("src")}`).isFile()).toBe(true);
+  }
 });

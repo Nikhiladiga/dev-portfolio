@@ -69,7 +69,9 @@ const structuredData = JSON.stringify({
 
 <title>{title}</title>
 <meta name="description" content={description} />
-<link rel="canonical" href={canonical} />
+{Astro.routePattern === "/404"
+  ? <meta name="robots" content="noindex" />
+  : <link rel="canonical" href={canonical} />}
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
 <link
   rel="alternate"

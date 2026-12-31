@@ -1,7 +1,8 @@
 ---
 title: "Beyond the Chatbox: Building Agentic UIs with React and CopilotKit"
-description: "If you’re still building simple chatbots in your application, you’re at risk of falling behind. When chatbots were first introduced, it felt like magic. A…"
+description: "Give an AI assistant access to a React to-do list with CopilotKit. Connect a local model, share live state and let the assistant add tasks."
 pubDate: 2026-06-27
+topics: ["AI", "Web"]
 tags: ["AI", "React", "CopilotKit"]
 cover: "./image-01.png"
 coverAlt: "Beyond the Chatbox: Building Agentic UIs with React and CopilotKit"
@@ -22,11 +23,11 @@ Apart from React, **CopilotKit** also supports other popular frameworks like Nex
 
 Let’s see how this works in action by building a simple to-do list app using Next.js and wiring the framework to handle actions. 🎬
 
-![Animated GIF](https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMjBiM3A1dWN2YWVhMW5oaHB6bW4wNWdiMjNsMDY3NTdpMWZ1MWNzNCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/ABVK96HgZvWI9SBbXr/giphy.gif)
+![](https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExMjBiM3A1dWN2YWVhMW5oaHB6bW4wNWdiMjNsMDY3NTdpMWZ1MWNzNCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/ABVK96HgZvWI9SBbXr/giphy.gif)
 
 In true Vibe Coder fashion, let’s ask an LLM to create a sample Next.js to-do list application for us. This is what **Antigravity** gave me.
 
-![](./image-02.png)
+![TaskFlow’s initial dashboard with a new task form, status filters and a list of five tasks.](./image-02.png)
 
 Let’s start integrating CopilotKit. The framework provides a set of React hooks and primitives to establish two-way communication between your app and the AI:
 
@@ -266,10 +267,10 @@ Voila! 🤩
 
 Bring up the sidebar, type a natural command, and watch the agent take the wheel. Because we’ve mapped our core functions (addTodo, updateTodo, and deleteTodo) directly to the agent's action layer, it doesn't just chat about your list—it executes your intent instantly
 
-![](./image-03.png)
+![Copilot Chat adds “Finish medium article on CopilotKit” to the bottom of the TaskFlow list.](./image-03.png)
 _Add task_
 
-![](./image-04.png)
+![After the user asks Copilot to mark the article done, the task is checked off and completion rises to 50%.](./image-04.png)
 _Update a task_
 
 Isn’t this amazing?! 🤯
@@ -282,7 +283,7 @@ You might be wondering how a local LLM or a cloud API can seamlessly orchestrate
 
 Instead of traditional text-streaming, where the model simply dumps a string into a chat window, CopilotKit utilizes AG-UI protocol to stream structured execution frames.
 
-![](./image-05.png)
+![LM Studio’s developer log shows the task data and instructions CopilotKit sent to the local model.](./image-05.png)
 _Check out the input provided by the agent to the LLM_
 
 ## Where does this actually fit?
@@ -325,7 +326,7 @@ CRITICAL GUARDRAIL RULES:
 
 Add this system prompt, and your bot will already have better guardrails than the McDonald’s bot 😉
 
-![](./image-06.png)
+![A McDonald’s support chatbot responds to a question about nuggets by writing Python code to reverse a linked list.](./image-06.png)
 _Mcdonald’s chatbot_
 
 **2\. Add rate limiters to your chatbots**. Exposing an LLM endpoint directly to the open web is an invitation for high API bills if an automated script decides to spam your endpoint. Because CopilotRuntime runs entirely on your server, you can secure it using standard rate-limiting middleware before requests hit the agent.

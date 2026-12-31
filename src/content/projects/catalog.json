@@ -2,7 +2,7 @@
   {
     "id": "create-typesense-app",
     "title": "Create Typesense App",
-    "description": "Build a typo-tolerant search UI in one command. Use sample books or connect your own Typesense server.",
+    "description": "I help maintain the CLI that turns a Typesense collection into a working search interface. One command scaffolds the app with sample books or your own data.",
     "repositoryUrl": "https://github.com/typesense/create-typesense-app",
     "websiteUrl": "https://typesense.github.io/create-typesense-app/",
     "npmUrl": "https://www.npmjs.com/package/create-typesense-app",
@@ -11,7 +11,7 @@
   {
     "id": "subtly",
     "title": "Subtly",
-    "description": "Style subtitles as you watch in Chrome. Keep the same font, size, and position across six streaming services.",
+    "description": "I built a Chrome extension that keeps subtitles consistent across six streaming services. One set of controls changes the font, size and position while the video plays.",
     "repositoryUrl": "https://github.com/Nikhiladiga/subtly",
     "websiteUrl": "https://getsubtly.pages.dev/",
     "chromeWebStoreUrl": "https://chromewebstore.google.com/detail/subtly/bmghahodmkipfeoaiifgclbpghhlcbcm",
@@ -20,7 +20,7 @@
   {
     "id": "react-wsx",
     "title": "React WSX",
-    "description": "A typed React component that handles WebSocket connections and automatic retries.",
+    "description": "I wrapped the WebSocket lifecycle in a typed React component so each screen can handle messages without rewriting the reconnect logic.",
     "repositoryUrl": "https://github.com/Nikhiladiga/react-wsx",
     "npmUrl": "https://www.npmjs.com/package/react-wsx",
     "technologies": ["React", "TypeScript", "WebSocket", "npm"]
@@ -28,22 +28,41 @@
   {
     "id": "google-street-view-clone",
     "title": "Google Street View Clone",
-    "description": "Explore a street in 360° and follow the arrows between connected panoramas.",
+    "description": "I linked three panoramas in React. Each arrow points to a neighbouring scene, so you can move down the street in either direction.",
     "repositoryUrl": "https://github.com/Nikhiladiga/google-street-view-clone",
+    "articleId": "creating-a-google-street-view-clone-using-react-photo-sphere-viewer",
     "demoUrl": "https://nikhiladiga.github.io/google-street-view-clone/",
     "technologies": ["React", "JavaScript", "react-photo-sphere-viewer"]
   },
   {
     "id": "ios-http-server",
     "title": "iOS HTTP Server",
-    "description": "Run a lightweight HTTP server inside an iOS app with Telegraph.",
+    "description": "I embedded Telegraph in an iOS app so a second device can call HTTP routes and exchange WebSocket messages with the phone.",
     "repositoryUrl": "https://github.com/Nikhiladiga/ios-http-server",
+    "articleId": "running-an-http-server-inside-your-ios-app",
     "technologies": ["Swift", "Telegraph", "iOS"]
+  },
+  {
+    "id": "react-speedtest",
+    "title": "React Speedtest",
+    "description": "I used M-Lab’s ndt7 client to measure uploads and downloads over WebSockets and display both speeds in a React app.",
+    "repositoryUrl": "https://github.com/Nikhiladiga/react-speedtest",
+    "articleId": "measure-your-internet-speed-programmatically",
+    "demoUrl": "https://nikhiladiga.github.io/react-speedtest/",
+    "technologies": ["React", "JavaScript", "ndt7"]
+  },
+  {
+    "id": "openboard",
+    "title": "OpenBoard for iPhone",
+    "description": "I ported a Mac app to iPhone by reusing its Rust core through UniFFI. I rebuilt the board in SwiftUI and synced offline edits between two SQLite databases through Turso.",
+    "repositoryUrl": "https://github.com/Nikhiladiga/openboard",
+    "articleId": "openboard-iphone-sideloadly",
+    "technologies": ["SwiftUI", "Rust", "SQLite"]
   },
   {
     "id": "webkitgtk-kiosk-app",
     "title": "WebKitGTK Kiosk App",
-    "description": "Run a website in a single-window Linux kiosk with WebKitGTK.",
+    "description": "I used C++ and WebKitGTK to open a website in a dedicated Linux window without a browser toolbar or tabs.",
     "repositoryUrl": "https://github.com/Nikhiladiga/webkitgtk-kiosk-app",
     "technologies": ["C++", "WebKitGTK", "Linux"]
   }

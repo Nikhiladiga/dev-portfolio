@@ -1,7 +1,8 @@
 ---
 title: "I Built My Dad a Kannada Astrology App for His Phone"
-description: "My dad has used Jagannatha Hora (JHora) for years. If you’ve ever looked into Vedic astrology software, you’ve probably come across it. It’s a free Windows…"
+description: "Dad wanted the charts he trusted on Windows, in Kannada, on his phone. I built an offline web app with Swiss Ephemeris and checked its results against JHora."
 pubDate: 2026-12-06
+topics: ["Personal", "Mobile", "Web"]
 tags: ["Claude Code", "AI", "Astrology", "Progressive Web App"]
 cover: "./image-01.png"
 coverAlt: "Ananta Jyoti"
@@ -12,7 +13,7 @@ My dad has used [Jagannatha Hora](https://www.vedicastrologer.org/jh/) (JHora) f
 
 The trouble was that JHora runs on Windows and nothing else. My dad is more comfortable using his phone and he hates carrying the old Windows laptop. The app’s UI also feels a bit old and clunky now.
 
-![](./image-02.jpg)
+![JHora on Windows displays multiple charts, tables and a timeline side by side in one window.](./image-02.jpg)
 _JHora (screenshot from vedicastrologer.org)_
 
 What he wanted was simple to say. **JHora’s answers on his phone, in Kannada.**
@@ -31,9 +32,9 @@ The whole interface is in Kannada, with planet, sign and nakshatra names the way
 -   **PDF reports.** A printable chart report he can share.
 -   **Saved people.** Family members’ birth details are saved on the phone, so their charts open in one tap.
 
-![](./image-03.png)
+![Ananta Jyoti shows Mahatma Gandhi’s birth details and a two-column grid of chart options in Kannada.](./image-03.png)
 
-![](./image-04.png)
+![The D-1 birth chart has tabs for D-9 and D-10 above it and a list of planetary positions below.](./image-04.png)
 _Some screenshots from the app_
 
 ## The calculation engine 🪐
@@ -71,7 +72,7 @@ The rules for this are printed as tables in our panchanga. I didn’t want to ty
 
 In the app, you add the birth nakshatras of two or more people, pick an event if there is one, and choose a date. The app works out the nakshatra at sunrise and shows whether the day is favourable for everyone.
 
-![](./image-05.png)
+![The Tarabala screen shows two selected birth stars and a red warning that the chosen date is unfavourable.](./image-05.png)
 
 ## Using JHora as the reference ✅
 

@@ -37,6 +37,7 @@ const { title, description, image, article } = Astro.props;
     <BaseHead {title} {description} {image} {article} />
   </head>
   <body>
+    <a href="#main-content" class="fixed top-3 left-3 z-50 inline-flex -translate-y-[150%] items-center border-[3px] border-black bg-primary px-4 font-bold text-black focus:translate-y-0">Skip to content</a>
     <slot />
   </body>
 </html>

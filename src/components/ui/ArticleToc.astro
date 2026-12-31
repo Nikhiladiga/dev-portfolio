@@ -13,8 +13,8 @@ const topDepth = Math.min(...headings.map(({ depth }) => depth));
 
 {headings.length > 1 && (
   <nav class="article-toc" aria-labelledby="toc-title">
-    <div class="article-toc-panel">
-      <p id="toc-title">On this page</p>
+    <details class="article-toc-panel" open>
+      <summary id="toc-title">On this page</summary>
       <ul>
         {headings.map(({ depth, slug, text }) => (
           <li>
@@ -22,11 +22,23 @@ const topDepth = Math.min(...headings.map(({ depth }) => depth));
           </li>
         ))}
       </ul>
-    </div>
+    </details>
   </nav>
 )}
 
 <script>
+  const panel = document.querySelector<HTMLDetailsElement>(".article-toc-panel");
+  const wide = matchMedia("(min-width: 78rem)");
+  if (panel) {
+    panel.open = wide.matches;
+    wide.addEventListener("change", () => { panel.open = wide.matches; });
+    panel.addEventListener("click", (event) => {
+      if (!wide.matches && event.target instanceof Element && event.target.closest("a")) {
+        panel.open = false;
+      }
+    });
+  }
+
   // Marks the section being read. The links work without this.
   const list = document.querySelector<HTMLElement>(".article-toc ul");
   const sections = [...(list?.querySelectorAll("a") ?? [])].flatMap((link) => {
@@ -38,8 +50,7 @@ const topDepth = Math.min(...headings.map(({ depth }) => depth));
 
   function update() {
     queued = false;
-    // Hidden on narrower screens.
-    if (!list || list.offsetParent === null) return;
+    if (!wide.matches || !panel?.open || !list) return;
 
     // A heading counts as reached once it is where its link would scroll it to.
     const reached = sections.filter(

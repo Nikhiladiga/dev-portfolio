@@ -1,8 +1,9 @@
 ---
 title: "Running an HTTP server inside your iOS app"
-description: "Were you ever in a situation where you already had a functioning web app and wanted to make it into a mobile app with native features but did not have enough…"
+description: "Embed an HTTP server in an iOS app with Swift and Telegraph. Set up API routes, handle WebSocket messages and test the server on your device."
 pubDate: 2024-08-23
 updatedDate: 2026-02-13
+topics: ["Mobile", "Web"]
 tags: ["HTTP Server", "iOS", "Swift", "Telegraph"]
 cover: "./image-01.png"
 coverBackdrop: "dark"
@@ -23,7 +24,7 @@ If you are familiar with desktop app development, you may have heard the term hy
 
 Popular tools like IntelliJ run HTTP servers behind the scenes to provide functionality like automatically installing themes and plugins from their marketplace websites.
 
-![](./image-02.png)
+![The browser’s Network panel shows a localhost request from the Kotlin plugin page on JetBrains Marketplace.](./image-02.png)
 _installPlugin API call being made to localhost:63342 where IntelliJ HTTP server is running_
 
 What if we wanted to achieve something similar in an iOS application where the web client would make an API call and we would give some information back to it? We can achieve this by using a wonderful library called [Telegraph](https://github.com/Building42/Telegraph). ⭐️
@@ -41,12 +42,12 @@ I’m assuming that you have a basic knowledge of how an iOS app is set up and h
 5.  Add them to your **Podfile**
 6.  Run **pod install** from your terminal
 
-![](./image-03.png)
+![The CocoaPods installation guide shows where to add Telegraph in the Podfile before running pod install.](./image-03.png)
 _Telegraph page on cocoapods.org website_
 
 Now that you have all the required dependencies installed. Create a new group(folder) called Server and create a swift file called HttpServer inside it. This is how your project will look like once you have made these changes.
 
-![](./image-04.png)
+![Xcode’s project navigator shows the HttpServer Swift file inside the Server group.](./image-04.png)
 _Folder structure_
 
 One thing which is required by the Telegraph server to work is to configure App Transport Security in your application’s Info.plist file.
@@ -55,7 +56,7 @@ With iOS 9 Apple introduced APS (App Transport Security) to improve user securit
 
 You can disable APS by adding the key `App Transport Security Settings` to your Info.plist, with a sub-key where `Allow Arbitrary Loads` is set to `Yes`
 
-![](./image-05.png)
+![In the target’s Info tab, Allow Arbitrary Loads is set to YES under App Transport Security Settings.](./image-05.png)
 _Add this in your Info.plist file_
 
 Once this change is done, let’s go to the HttpServer.swift file and do this 📄
@@ -249,12 +250,12 @@ To test whether your app is running or not, you have 2 choices.
 1.  Create a simple web app that makes an API call to http://localhost:3000/<your\_apis> and render it using webview.
 2.  Run your code on a physical device and make sure your device and the build system (Mac) are connected to the same network. To ensure that they are in the same system, check the IP addresses of both devices.
 
-![](./image-06.png)
+![The iPhone’s Wi-Fi details highlight the IP Address field under DHCP.](./image-06.png)
 _The IP address of the iPhone_
 
 To get the IP address of your Mac system, navigate to the terminal and run the ifconfig command.
 
-![](./image-07.png)
+![The ifconfig output highlights the local IPv4 address on the inet line and the MAC address on the ether line.](./image-07.png)
 
 If both the IP addresses are in the same subnet you can test the APIs through an HTTP client like **Postman.** This is possible because by default your HTTP server will be listening to all requests coming from 0.0.0.0
 

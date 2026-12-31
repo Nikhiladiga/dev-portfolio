@@ -1,7 +1,8 @@
 ---
 title: "Trigger a lambda function via S3 Bucket without using AWS!"
-description: "We all know the pain of developing serverless solutions using lambda functions 🤦. Testing them and debugging them is a headache. I have wondered many times…"
+description: "Use LocalStack to trigger a Python Lambda when a file lands in S3. Upload a test file with the AWS CLI and check the logs on your own machine."
 pubDate: 2024-11-01
+topics: ["Infrastructure", "Developer Tools"]
 tags: ["AWS", "Lambda", "S3", "CloudWatch"]
 mediumUrl: "https://nikhiladigaz.medium.com/trigger-a-lambda-function-via-s3-bucket-without-using-aws-5830d65e07d2"
 ---
@@ -14,7 +15,7 @@ We all know the pain of developing serverless solutions using lambda functions �
 
 _**LocalStack** is an open-source tool that emulates (or “mocks”) many of the services provided by Amazon Web Services (AWS) on your local machine, which allows developers to run applications locally without needing a connection to AWS. It’s particularly useful for testing and developing cloud-native applications without incurring cloud costs or needing internet access._
 
-![](./image-02.png)
+![Adding an object to a local S3 bucket triggers a Lambda function that sends logs to CloudWatch.](./image-02.png)
 _Problem statement architecture_
 
 ### Setup 💻
@@ -50,7 +51,7 @@ You also need docker and aws-cli to make this work, so install that as well. I�
 
 Once all this is done, let’s configure the AWS CLI tool and give it some dummy credentials so that we can use it with the boto3 package later if we want to.
 
-![](./image-03.png)
+![The AWS CLI configuration uses dummy credentials, us-east-1 as the default region and no default output format.](./image-03.png)
 _Configuring aws cli with dummy credentials_
 
 To emulate AWS services, we need to start the localstack server which creates a docker container that helps us behind the scenes to run services.

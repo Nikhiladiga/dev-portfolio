@@ -26,8 +26,10 @@
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.3.5",
     "fast-xml-parser": "^5.11.1",
+    "fontkitten": "1.0.3",
     "reading-time": "^1.5.0",
     "sax": "^1.6.1",
+    "sharp": "0.35.4",
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {

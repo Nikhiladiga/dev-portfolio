@@ -1,5 +1,5 @@
 ---
-import type { PROFILE, NAV_ITEMS } from "../../data/profile";
+import { PERSONAL_PAGES, type PROFILE, type NAV_ITEMS } from "../../data/profile";
 import DownloadIcon from "../ui/DownloadIcon.astro";
 import ThemeToggle from "../ui/ThemeToggle.astro";
 
@@ -9,24 +9,27 @@ interface Props {
 }
 
 const { profile, items } = Astro.props;
+const home = Astro.url.pathname === "/" ? "" : "/";
+const sections = items.map(({ label, href }) => ({ label, href: home + href }));
 ---
 
 <header class="sticky top-0 z-40 border-b-[length:var(--border-width)] border-border bg-background/95 backdrop-blur-sm">
   <nav class="site-container flex items-center gap-x-3 py-3" aria-label="Primary navigation">
     <a
-      href="#home"
+      href={home || "#home"}
       class="flex min-h-11 shrink-0 items-center border-[length:var(--border-width)] border-border bg-primary px-3 font-display text-xl leading-none text-primary-foreground shadow-sm transition-transform hover:-translate-y-0.5"
-      aria-label={`NA — ${profile.name}, back to top`}
+      aria-label={`NA — ${profile.name}, home`}
     >
       NA<span class="sr-only"> — {profile.name}</span>
     </a>
 
     <!-- Wide screens: the sections inline. Narrower: the menu panel below. -->
     <div class="hidden flex-1 flex-wrap items-center gap-x-1 lg:flex" aria-label="Page sections">
-      {items.map((item) => (
+      {[...sections, ...PERSONAL_PAGES].map((item, index) => (
         <a
           href={item.href}
-          class="min-h-11 px-2 py-2 font-head text-sm font-bold underline-offset-4 hover:bg-muted hover:underline"
+          aria-current={Astro.url.pathname === item.href ? "page" : undefined}
+          class:list={["inline-flex min-h-11 items-center px-2 font-head text-sm font-bold underline-offset-4 hover:bg-muted hover:underline aria-[current=page]:underline", index === sections.length && "ml-1 border-l-2 border-border pl-3"]}
         >
           {item.label}
         </a>
@@ -69,15 +72,22 @@ const { profile, items } = Astro.props;
         </div>
 
         <ol class="site-menu-links">
-          {items.map((item, index) => (
+          {sections.map((item, index) => (
             <li style={`--item: ${index}`}>
               <a href={item.href} data-menu-link>
-                <span class="site-menu-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                <span class="site-menu-number" aria-hidden="true">{String(index).padStart(2, "0")}</span>
                 {item.label}
               </a>
             </li>
           ))}
         </ol>
+
+        <div class="flex flex-wrap justify-between gap-x-2 py-3 font-bold">
+          {PERSONAL_PAGES.map(({ label, href }) => (
+            <a href={href} data-menu-link aria-current={Astro.url.pathname === href ? "page" : undefined}
+              class="inline-flex items-center underline-offset-4 hover:underline aria-[current=page]:underline">{label}</a>
+          ))}
+        </div>
 
         <a href={profile.links.resume} class="site-menu-resume">
           Download résumé <DownloadIcon />

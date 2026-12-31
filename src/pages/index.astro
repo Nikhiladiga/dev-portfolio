@@ -5,15 +5,14 @@ import "../styles/portfolio.css";
 import Navigation from "../components/sections/Navigation.astro";
 import Hero from "../components/sections/Hero.astro";
 import Stats from "../components/sections/Stats.astro";
-import TechStack from "../components/sections/TechStack.astro";
-import Experience from "../components/sections/Experience.astro";
 import Projects from "../components/sections/Projects.astro";
+import Articles from "../components/sections/Articles.astro";
+import Experience from "../components/sections/Experience.astro";
 import RecentPullRequests from "../components/sections/RecentPullRequests.astro";
 import PatentSection from "../components/sections/Patent.astro";
-import Articles from "../components/sections/Articles.astro";
 import Footer from "../components/sections/Footer.astro";
 import { getWriting } from "../lib/posts";
-import { EXPERIENCE, NAV_ITEMS, PROFILE, STACK } from "../data/profile";
+import { EXPERIENCE, NAV_ITEMS, PROFILE } from "../data/profile";
 import type { Patent, PortfolioStats, Project } from "../lib/types";
 
 const projects = (await getCollection("projects")).map(({ id, data }) => ({
@@ -38,18 +37,17 @@ const stats: PortfolioStats = {
 
 <BaseLayout
   title="Nikhil Adiga — Software Engineer"
-  description="Nikhil Adiga builds AI-powered products, developer tools, and search systems."
+  description="Nikhil Adiga builds developer tools at Typesense and writes about search, open source and the software he builds for himself."
 >
   <Navigation profile={PROFILE} items={NAV_ITEMS} />
-  <main>
+  <main id="main-content" tabindex="-1">
     <Hero profile={PROFILE} />
     <Stats {stats} />
-    <TechStack stack={STACK} />
+    <Projects {projects} {writing} />
+    <Articles articles={writing.slice(0, 6)} moreUrl="/articles/" />
     <Experience experience={EXPERIENCE} />
-    <Projects {projects} />
     <RecentPullRequests pullRequests={github.pullRequests} />
     <PatentSection {patents} />
-    <Articles articles={writing.slice(0, 6)} moreUrl="/articles/" />
   </main>
   <Footer profile={PROFILE} />
 </BaseLayout>
@@ -67,7 +65,7 @@ const stats: PortfolioStats = {
       }
     });
     document.querySelectorAll<HTMLElement>(
-      "main h2:not(.sr-only), .portrait, .brutal-star, #stats .font-display, #stack li, [data-career-entry], main article, #writing ol li, footer .font-display",
+      "main h2:not(.sr-only), .portrait, .brutal-star, #stats .font-display, [data-career-entry], main article, #writing ol li, footer .font-display",
     ).forEach((element) => observer.observe(element));
   }
 </script>

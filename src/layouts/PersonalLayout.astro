@@ -1,0 +1,30 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import Navigation from "../components/sections/Navigation.astro";
+import Footer from "../components/sections/Footer.astro";
+import { NAV_ITEMS, PROFILE } from "../data/profile";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<BaseLayout title={`${title} — ${PROFILE.name}`} {description}>
+  <div id="top"></div>
+  <Navigation profile={PROFILE} items={NAV_ITEMS} />
+  <main id="main-content" tabindex="-1" class="site-container pb-20 sm:pb-28">
+    <header class:list={["grid items-center gap-8 py-12 sm:py-16", Astro.slots.has("illustration") && "lg:grid-cols-2 lg:gap-16"]}>
+      <div>
+        <h1 class="font-display text-[clamp(2.75rem,10vw,6.25rem)] uppercase leading-[0.95] tracking-tight">{title}</h1>
+        <p class="mt-6 max-w-[48ch] text-xl font-medium leading-relaxed sm:text-2xl">{description}</p>
+        <slot name="actions" />
+      </div>
+      <slot name="illustration" />
+    </header>
+    <slot />
+  </main>
+  <Footer profile={PROFILE} topHref="#top" />
+</BaseLayout>

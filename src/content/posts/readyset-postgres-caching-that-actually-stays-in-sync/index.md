@@ -1,7 +1,8 @@
 ---
 title: "ReadySet: Postgres caching that actually stays in sync"
-description: "For years, Redis has been the go-to option for caching expensive database queries, and for a good reason. It’s fast, battle-tested, and sits in almost every…"
+description: "I tested ReadySet on a million rows in PostgreSQL. See how logical replication keeps cached results current and which queries still hit the database."
 pubDate: 2026-04-19
+topics: ["Infrastructure"]
 tags: ["Database", "Redis", "PostgreSQL", "ReadySet"]
 cover: "./image-01.png"
 coverAlt: "ReadySet: Postgres caching that actually stays in sync"
@@ -33,7 +34,7 @@ The other thing that makes ReadySet genuinely interesting is that it is **wire-c
 
 You simply point your connection string at ReadySet instead of Postgres, and it **transparently proxies** queries it can’t cache yet while serving cached results for the ones it can.
 
-![](./image-03.png)
+![The backend sends queries to ReadySet, which sits between the application and the PostgreSQL server.](./image-03.png)
 
 Let’s look at it in action.
 

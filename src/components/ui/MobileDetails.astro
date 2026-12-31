@@ -1,0 +1,34 @@
+---
+interface Props {
+  enabled?: boolean;
+  expand: string;
+  collapse: string;
+}
+
+const { enabled = true, expand, collapse } = Astro.props;
+---
+
+{enabled ? (
+  <details open data-mobile-details class="group/details">
+    <summary class="flex w-fit cursor-pointer list-none items-center gap-2 font-bold underline decoration-2 underline-offset-4 hover:bg-primary hover:text-primary-foreground md:group-open/details:hidden [&::-webkit-details-marker]:hidden">
+      <span class="group-open/details:hidden">{expand} <span aria-hidden="true">+</span></span>
+      <span class="hidden group-open/details:inline">{collapse} <span aria-hidden="true">−</span></span>
+    </summary>
+    <slot />
+  </details>
+) : <slot />}
+
+<script>
+  const desktop = matchMedia("(min-width: 48rem)");
+  const disclosures = document.querySelectorAll<HTMLDetailsElement>("[data-mobile-details]");
+
+  function updateLayout() {
+    for (const details of disclosures) {
+      // An article may link straight to a project inside the collapsed list.
+      details.open = desktop.matches || !!details.querySelector(":target, :focus");
+    }
+  }
+
+  updateLayout();
+  desktop.addEventListener("change", updateLayout);
+</script>

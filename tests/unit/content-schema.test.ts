@@ -47,7 +47,8 @@ describe("content schemas", () => {
     expect(() =>
       patentSchema.parse({
         title: "Port-to-port tunnel",
-        number: "US20240430231A1",
+        number: "US12500864B2",
+        granted: "2025-12-16",
         description: "Secure remote access.",
       }),
     ).toThrow();

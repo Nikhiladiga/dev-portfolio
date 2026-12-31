@@ -1,15 +1,16 @@
 ---
 import { getImage, Image } from "astro:assets";
-import { render } from "astro:content";
+import { getCollection, render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ArticleNav from "../../components/sections/ArticleNav.astro";
 import Footer from "../../components/sections/Footer.astro";
 import ExternalLinkIcon from "../../components/ui/ExternalLinkIcon.astro";
+import RssLink from "../../components/ui/RssLink.astro";
 import ArticleToc from "../../components/ui/ArticleToc.astro";
 import CodeCopy from "../../components/ui/CodeCopy.astro";
 import ImageZoom from "../../components/ui/ImageZoom.astro";
 import { PROFILE } from "../../data/profile";
-import { getPublishedPosts, type Post } from "../../lib/posts";
+import { getPublishedPosts, relatedPosts, type Post } from "../../lib/posts";
 import { absoluteUrl } from "../../lib/site";
 import { minutesToRead, postPath } from "../../lib/writing";
 
@@ -19,6 +20,7 @@ export async function getStaticPaths() {
     params: { slug: post.id },
     props: {
       post,
+      related: relatedPosts(post, posts.filter((_, i) => Math.abs(i - index) > 1)),
       // Newest first, so the next-newer post is at index - 1.
       newer: posts[index - 1],
       older: posts[index + 1],
@@ -28,11 +30,13 @@ export async function getStaticPaths() {
 
 interface Props {
   post: Post;
+  related: Post[];
   newer?: Post;
   older?: Post;
 }
 
-const { post, newer, older } = Astro.props;
+const { post, newer, older, related } = Astro.props;
+const [project] = await getCollection("projects", ({ data }) => data.articleId === post.id);
 const { data } = post;
 const { Content, headings } = await render(post);
 const site = Astro.site ?? new URL("https://nikhiladiga.in");
@@ -45,14 +49,12 @@ const formatDate = (date: Date) =>
 const socialCover = data.cover
   ? await getImage({ src: data.cover, width: 1200, height: 630, fit: "cover", format: "jpeg" })
   : undefined;
-const image = socialCover
-  ? {
-      src: socialCover.src,
-      alt: data.coverAlt || data.title,
-      width: 1200,
-      height: 630,
-    }
-  : undefined;
+const image = {
+  src: socialCover?.src ?? `/cards/${post.id}.png`,
+  alt: socialCover ? data.coverAlt || data.title : `${data.title} — ${PROFILE.name}`,
+  width: 1200,
+  height: 630,
+};
 
 const structuredData = [
   {
@@ -70,7 +72,7 @@ const structuredData = [
     keywords: data.tags,
     wordCount: (post.body ?? "").split(/\s+/).filter(Boolean).length,
     timeRequired: `PT${minutes}M`,
-    ...(image ? { image: new URL(image.src, site).href } : {}),
+    image: new URL(image.src, site).href,
     ...(data.mediumUrl ? { sameAs: [data.mediumUrl] } : {}),
   },
   {
@@ -96,7 +98,7 @@ const structuredData = [
   }}
 >
   <ArticleNav profile={PROFILE} />
-  <main>
+  <main id="main-content" tabindex="-1">
     <article class="article-page pb-20 pt-12 sm:pt-20" aria-labelledby="article-title">
       <header class="article-column article-header">
         {data.tags.length > 0 && (
@@ -108,6 +110,11 @@ const structuredData = [
           {data.title}
         </h1>
         <p class="article-subtitle">{data.description}</p>
+        {project && (
+          <a href={`/#project-${project.id}`} class="mt-4 inline-flex items-center gap-2 font-head font-bold underline decoration-2 underline-offset-4 hover:bg-primary hover:text-primary-foreground">
+            View {project.data.title} project <span aria-hidden="true">→</span>
+          </a>
+        )}
 
         <div class="article-byline">
           <img
@@ -134,22 +141,22 @@ const structuredData = [
         </div>
       </header>
 
-      {data.cover && (
-        <figure class="article-cover">
-          <Image
-            src={data.cover}
-            widths={[700, 1050, 1400]}
-            sizes="(min-width: 49rem) 45rem, 92vw"
-            alt={data.coverAlt ?? ""}
-            loading="eager"
-            fetchpriority="high"
-            data-backdrop={data.coverBackdrop}
-          />
-        </figure>
-      )}
-
       <div class="article-content">
         <ArticleToc {headings} />
+        {data.cover && (
+          <figure class="article-cover">
+            <Image
+              src={data.cover}
+              widths={[700, 1050, 1400]}
+              sizes="(min-width: 49rem) 45rem, 92vw"
+              alt={data.coverAlt ?? ""}
+              loading="eager"
+              fetchpriority="high"
+              data-backdrop={data.coverBackdrop}
+            />
+          </figure>
+        )}
+
         <div class="article-column article-body">
           <Content />
         </div>
@@ -159,7 +166,9 @@ const structuredData = [
         {data.tags.length > 0 && (
           <ul class="flex flex-wrap gap-2" aria-label="Topics">
             {data.tags.map((tag) => (
-              <li class="border-[length:var(--border-width)] border-border bg-muted px-3 py-1 font-mono text-[0.8125rem] font-bold uppercase">{tag}</li>
+              <li>
+                <a href={`/articles/?q=${encodeURIComponent(tag)}`} class="inline-flex items-center border-[length:var(--border-width)] border-border bg-muted px-3 py-1 font-mono text-[0.8125rem] font-bold uppercase hover:bg-primary hover:text-primary-foreground">{tag}</a>
+              </li>
             ))}
           </ul>
         )}
@@ -173,7 +182,8 @@ const structuredData = [
             </div>
           </div>
           <p class="mt-4 text-lg">{PROFILE.statement}</p>
-          <div class="mt-4 flex flex-wrap gap-x-5 gap-y-1 font-head font-bold">
+          <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 font-head font-bold">
+            <RssLink />
             <a href="/" class="inline-flex items-center underline decoration-2 underline-offset-4 hover:bg-muted">Portfolio</a>
             <a href={PROFILE.links.github} target="_blank" rel="noreferrer" class="inline-flex items-center gap-1 underline decoration-2 underline-offset-4 hover:bg-muted">GitHub <ExternalLinkIcon /></a>
             <a href={PROFILE.links.linkedin} target="_blank" rel="noreferrer" class="inline-flex items-center gap-1 underline decoration-2 underline-offset-4 hover:bg-muted">LinkedIn <ExternalLinkIcon /></a>
@@ -182,6 +192,22 @@ const structuredData = [
             )}
           </div>
         </section>
+
+        {related.length > 0 && (
+          <section aria-labelledby="related-title" class="mt-12">
+            <h2 id="related-title" class="mb-4 font-display text-2xl uppercase">Related articles</h2>
+            <ul class="divide-y-2 divide-border border-y-2 border-border">
+              {related.map((entry) => (
+                <li>
+                  <a href={postPath(entry.id)} class="group flex items-center justify-between gap-4 py-5 text-lg font-bold leading-tight hover:bg-muted">
+                    <span class="group-hover:underline">{entry.data.title}</span>
+                    <span aria-hidden="true" class="text-2xl">→</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {(newer || older) && (
           <nav aria-label="More writing" class="mt-10 grid gap-4 sm:grid-cols-2">

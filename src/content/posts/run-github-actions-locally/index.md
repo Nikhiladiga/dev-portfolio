@@ -1,7 +1,8 @@
 ---
 title: "Stop Commit-Spamming your CI: Run your GitHub Actions Locally"
-description: "If you’ve used GitHub Actions before, I’m sure you have looked at a repository’s git commit history and found a string of consecutive commits that look like…"
+description: "Test a GitHub Actions workflow on your laptop with act and Docker. Run one job, select a Node.js version and see what still needs a hosted runner."
 pubDate: 2026-06-06
+topics: ["Developer Tools", "Infrastructure"]
 tags: ["GitHub Actions", "CI"]
 cover: "./image-01.png"
 coverAlt: "Stop Commit-Spamming your CI: Run your GitHub Actions Locally"
@@ -118,7 +119,7 @@ act -l
 
 This prints a clean table showing the Stage, Job ID, and the Event that triggers it.
 
-![](./image-02.png)
+![The terminal lists two GitHub Actions jobs, their workflows and the push and pull request events that trigger them.](./image-02.png)
 _Command output_
 
 **Run a Specific Event ⛓️**
@@ -185,7 +186,7 @@ This mounts your host machine’s actual Docker daemon (docker.sock) into the ac
 
 If you’re more of a visual person and do not prefer running commands in the terminal, there’s a really cool VSCode extension that lets you run these workflows inside your IDE. You can grab the [GitHub Local Actions extension](https://marketplace.visualstudio.com/items?itemName=SanjulaGanepola.github-local-actions) to get started.
 
-![](./image-03.png)
+![The GitHub Local Actions extension shows workflows in the VS Code sidebar and the running job’s output in the terminal.](./image-03.png)
 _Checkout the left sidebar!_
 
 ### The Catch: Where "act” Hits a Wall 🧱

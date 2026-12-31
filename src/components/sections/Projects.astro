@@ -9,7 +9,9 @@ interface Props {
 
 const { projects } = Astro.props;
 const ordered = [
-  ...projects.filter((project) => project.websiteUrl),
+  ...projects
+    .filter((project) => project.websiteUrl)
+    .sort((a, b) => (a.showcaseOrder ?? Infinity) - (b.showcaseOrder ?? Infinity)),
   ...projects.filter((project) => !project.websiteUrl),
 ];
 ---

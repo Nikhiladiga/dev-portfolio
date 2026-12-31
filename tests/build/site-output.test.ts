@@ -101,11 +101,11 @@ it("renders the career history as crawlable content", () => {
   expect(entries.eq(2).text()).toContain("Jan 2020 – Dec 2024");
 });
 
-it("shows both project websites without repository counts or React Speedtest", () => {
+it("shows the three live projects first without repository counts or React Speedtest", () => {
   const projects = $("#projects article");
   expect(projects).toHaveLength(6);
-  expect(projects.slice(0, 2).find("h3").map((_, el) => $(el).text()).get()).toEqual([
-    "Create Typesense App", "Subtly",
+  expect(projects.slice(0, 3).find("h3").map((_, el) => $(el).text()).get()).toEqual([
+    "Create Typesense App", "Subtly", "Google Street View Clone",
   ]);
   expect(projects.text()).not.toMatch(/Stars|Forks|Watchers|React Speedtest/i);
   const store = projects.eq(1).find('a[href="https://chromewebstore.google.com/detail/subtly/bmghahodmkipfeoaiifgclbpghhlcbcm"]');
@@ -113,10 +113,21 @@ it("shows both project websites without repository counts or React Speedtest", (
   for (const [repo, site] of [
     ["typesense/create-typesense-app", "https://typesense.github.io/create-typesense-app/"],
     ["Nikhiladiga/subtly", "https://getsubtly.pages.dev/"],
+    ["Nikhiladiga/google-street-view-clone", "https://nikhiladiga.github.io/google-street-view-clone/"],
   ]) {
     const project = projects.has(`a[href="https://github.com/${repo}"]`);
     expect(project.find(`a[href="${site}"]`)).toHaveLength(1);
     expect(statSync(`dist${project.find("img").attr("src")}`).isFile()).toBe(true);
+  }
+});
+
+it("links both tutorials to their live demos", () => {
+  for (const [post, repo] of [
+    ["creating-a-google-street-view-clone-using-react-photo-sphere-viewer", "google-street-view-clone"],
+    ["measure-your-internet-speed-programmatically", "react-speedtest"],
+  ]) {
+    const page = load(readFileSync(`dist/articles/${post}/index.html`, "utf8"));
+    expect(page(`.article-body a[href="https://nikhiladiga.github.io/${repo}/"]`)).toHaveLength(1);
   }
 });
 
@@ -242,7 +253,8 @@ it("ships a native theme control without framework islands", () => {
   expect($("astro-island")).toHaveLength(0);
   expect($("[data-theme-toggle]")).toHaveLength(1);
   expect($("canvas")).toHaveLength(0);
-  expect(html).not.toContain("three");
+  expect($('script[src*="three"]')).toHaveLength(0);
+  expect($("script").text()).not.toContain("three");
 });
 
 describe("articles published on this site", () => {

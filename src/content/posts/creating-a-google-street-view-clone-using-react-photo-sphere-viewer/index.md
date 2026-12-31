@@ -163,8 +163,8 @@ The links object will contain an array of objects, which denote the connections 
 
 Phew! 😅, I hope this made it clear. Running this code yields the following output.
 
-![](./image-03.png)
-_Output_
+![A panoramic street scene with a navigation arrow.](./image-03.png)
+_[Explore the 360° tour](https://nikhiladiga.github.io/google-street-view-clone/) and follow the arrows to move between panoramas._
 
 There you have it. We have just created the front end for a Google Street view type of application. Of course, I have not covered the back end in this article, but some of the ideas that could be implemented similar to Google Street view would be these
 

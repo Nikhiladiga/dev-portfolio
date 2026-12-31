@@ -46,8 +46,8 @@ This repository holds the source code for my personal website at **[nikhiladiga.
 
 - **[Create Typesense App](https://typesense.github.io/create-typesense-app/)** builds a typo-tolerant search UI in one command. [Source code](https://github.com/typesense/create-typesense-app)
 - **[Subtly](https://getsubtly.pages.dev/)** lets you style subtitles across six streaming services in Chrome. [Source code](https://github.com/Nikhiladiga/subtly)
+- **[Google Street View Clone](https://nikhiladiga.github.io/google-street-view-clone/)** lets you explore three connected 360° panoramas. [Source code](https://github.com/Nikhiladiga/google-street-view-clone)
 - **[React WSX](https://github.com/Nikhiladiga/react-wsx)**: a typed React WebSocket component with connection lifecycle callbacks and configurable automatic reconnection.
-- **[Google Street View Clone](https://github.com/Nikhiladiga/google-street-view-clone)**: a Street View experience built with React and react-photo-sphere-viewer.
 - **[WebKitGTK Kiosk App](https://github.com/Nikhiladiga/webkitgtk-kiosk-app)**: a single-window Linux kiosk application written in C++.
 - **[iOS HTTP Server](https://github.com/Nikhiladiga/ios-http-server)**: a lightweight HTTP server running on iOS with Telegraph.
 

@@ -9,6 +9,7 @@ export const projectSchema = z.object({
   description: z.string().min(1),
   repositoryUrl: httpsUrl,
   websiteUrl: httpsUrl.optional(),
+  showcaseOrder: z.number().int().positive().optional(),
   npmUrl: httpsUrl.optional(),
   chromeWebStoreUrl: httpsUrl.optional(),
   technologies: z.array(z.string().min(1)).min(1),

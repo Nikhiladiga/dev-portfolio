@@ -5,6 +5,7 @@
     "description": "Build a typo-tolerant search UI in one command. Use sample books or connect your own Typesense server.",
     "repositoryUrl": "https://github.com/typesense/create-typesense-app",
     "websiteUrl": "https://typesense.github.io/create-typesense-app/",
+    "showcaseOrder": 1,
     "npmUrl": "https://www.npmjs.com/package/create-typesense-app",
     "technologies": ["TypeScript", "Typesense", "InstantSearch"]
   },
@@ -14,6 +15,7 @@
     "description": "Style subtitles as you watch in Chrome. Keep the same font, size, and position across six streaming services.",
     "repositoryUrl": "https://github.com/Nikhiladiga/subtly",
     "websiteUrl": "https://getsubtly.pages.dev/",
+    "showcaseOrder": 2,
     "chromeWebStoreUrl": "https://chromewebstore.google.com/detail/subtly/bmghahodmkipfeoaiifgclbpghhlcbcm",
     "technologies": ["JavaScript", "Chrome", "Manifest V3"]
   },
@@ -28,8 +30,10 @@
   {
     "id": "google-street-view-clone",
     "title": "Google Street View Clone",
-    "description": "Explore panoramic photos in a React recreation of Google Street View.",
+    "description": "Drag to look around a 360° street scene. Follow the arrows to move between three connected panoramas.",
     "repositoryUrl": "https://github.com/Nikhiladiga/google-street-view-clone",
+    "websiteUrl": "https://nikhiladiga.github.io/google-street-view-clone/",
+    "showcaseOrder": 3,
     "technologies": ["React", "JavaScript", "react-photo-sphere-viewer"]
   },
   {

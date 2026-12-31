@@ -36,7 +36,8 @@ jobs:
         run: npm ci
 
       - name: Refresh external content snapshots
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        if: github.event_name != 'pull_request'
+        continue-on-error: ${{ github.event_name == 'push' }}
         run: npm run content:refresh
 
       - name: Check Astro and TypeScript

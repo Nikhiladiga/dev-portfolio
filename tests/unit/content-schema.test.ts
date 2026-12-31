@@ -7,31 +7,28 @@ import {
 } from "../../src/content.schema";
 
 describe("content schemas", () => {
-  it("accepts a project without duplicated repository controls", () => {
-    expect(
-      projectSchema.parse({
-        title: "React Speedtest",
-        description: "A browser speed test built with React and ndt7.",
-        repositoryUrl: "https://github.com/Nikhiladiga/react-speedtest",
-        technologies: ["React", "JavaScript"],
-      }),
-    ).toEqual({
-      title: "React Speedtest",
-      description: "A browser speed test built with React and ndt7.",
-      repositoryUrl: "https://github.com/Nikhiladiga/react-speedtest",
-      technologies: ["React", "JavaScript"],
-    });
+  it("accepts a project with a website and a repository", () => {
+    const project = {
+      title: "Subtly",
+      description: "Style subtitles in Chrome.",
+      repositoryUrl: "https://github.com/Nikhiladiga/subtly",
+      websiteUrl: "https://getsubtly.pages.dev/",
+      technologies: ["Chrome", "JavaScript"],
+    };
+    expect(projectSchema.parse(project)).toEqual(project);
   });
 
-  it("accepts a complete GitHub snapshot", () => {
-    expect(
-      githubSnapshotSchema.parse({
-        publicRepositories: 38,
-        repositories: [
-          { id: "react-speedtest", stars: 3, forks: 1, watchers: 3 },
-        ],
-      }).publicRepositories,
-    ).toBe(38);
+  it("rejects repository paths that could change a pull request URL", () => {
+    expect(() => githubSnapshotSchema.parse({
+      publicRepositories: 38,
+      pullRequests: [{
+        repository: "owner/repo?redirect=other",
+        number: 5,
+        title: "Improve search",
+        status: "open",
+        openedAt: "2026-12-20T00:00:00Z",
+      }],
+    })).toThrow();
   });
 
   it("rejects non-HTTPS article URLs", () => {

@@ -4,7 +4,6 @@ import {
   articleSchema,
   createPostSchema,
   githubSnapshotSchema,
-  ossSchema,
   patentSchema,
   projectSchema,
 } from "./content.schema";
@@ -12,11 +11,6 @@ import {
 const projects = defineCollection({
   loader: file("src/content/projects/catalog.json"),
   schema: projectSchema,
-});
-
-const oss = defineCollection({
-  loader: file("src/content/oss/catalog.json"),
-  schema: ossSchema,
 });
 
 const patents = defineCollection({
@@ -44,4 +38,4 @@ const posts = defineCollection({
   schema: ({ image }) => createPostSchema(image),
 });
 
-export const collections = { projects, oss, patents, articles, github, posts };
+export const collections = { projects, patents, articles, github, posts };

@@ -8,23 +8,18 @@ import Stats from "../components/sections/Stats.astro";
 import TechStack from "../components/sections/TechStack.astro";
 import Experience from "../components/sections/Experience.astro";
 import Projects from "../components/sections/Projects.astro";
-import OpenSource from "../components/sections/OpenSource.astro";
+import RecentPullRequests from "../components/sections/RecentPullRequests.astro";
 import PatentSection from "../components/sections/Patent.astro";
 import Articles from "../components/sections/Articles.astro";
 import Footer from "../components/sections/Footer.astro";
 import { getWriting } from "../lib/posts";
 import { EXPERIENCE, NAV_ITEMS, PROFILE, STACK } from "../data/profile";
-import type { OpenSourceWork, Patent, PortfolioStats, Project } from "../lib/types";
+import type { Patent, PortfolioStats, Project } from "../lib/types";
 
 const projects = (await getCollection("projects")).map(({ id, data }) => ({
   id,
   ...data,
 })) satisfies Project[];
-
-const openSource = (await getCollection("oss")).map(({ id, data }) => ({
-  id,
-  ...data,
-})) satisfies OpenSourceWork[];
 
 const patents = (await getCollection("patents")).map(({ id, data }) => ({
   id,
@@ -34,18 +29,9 @@ const patents = (await getCollection("patents")).map(({ id, data }) => ({
 const writing = await getWriting();
 
 const [{ data: github }] = await getCollection("github");
-const repositoryStats = new Map(
-  github.repositories.map(({ id, ...stats }) => [id, stats]),
-);
-const projectsWithStats = projects.map((project) => ({
-  ...project,
-  stats: repositoryStats.get(project.id),
-}));
-
 const stats: PortfolioStats = {
   publicRepositories: github.publicRepositories,
   patents: patents.length,
-  openSourceProjects: openSource.length,
   articles: writing.length,
 };
 ---
@@ -60,8 +46,8 @@ const stats: PortfolioStats = {
     <Stats {stats} />
     <TechStack stack={STACK} />
     <Experience experience={EXPERIENCE} />
-    <Projects projects={projectsWithStats} />
-    <OpenSource work={openSource} />
+    <Projects {projects} />
+    <RecentPullRequests pullRequests={github.pullRequests} />
     <PatentSection {patents} />
     <Articles articles={writing.slice(0, 6)} moreUrl="/articles/" />
   </main>

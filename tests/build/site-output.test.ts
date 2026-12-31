@@ -8,17 +8,6 @@ let $: CheerioAPI;
 const articleSnapshot = JSON.parse(
   readFileSync("src/content/articles/snapshot.json", "utf8"),
 ) as Array<{ title: string; url: string }>;
-const [{ repositories: repositorySnapshot }] = JSON.parse(
-  readFileSync("src/content/github/snapshot.json", "utf8"),
-) as Array<{
-  repositories: Array<{
-    id: string;
-    stars: number;
-    forks: number;
-    watchers: number;
-  }>;
-}>;
-
 // A cold build optimises every article image; on a CI runner that can take
 // well past Vitest's 10-second default for hooks.
 const BUILD_TIMEOUT_MS = 180_000;
@@ -55,7 +44,7 @@ it("emits a complete semantic portfolio shell", () => {
     "stack",
     "experience",
     "projects",
-    "open-source",
+    "recent-pull-requests",
     "patent",
     "writing",
   ]);
@@ -77,7 +66,28 @@ it("emits a complete semantic portfolio shell", () => {
   expect($("#writing a").last().text()).toContain("See all articles");
 });
 
-it("renders the career history and snapshot statistics as crawlable content", () => {
+it("renders the recent pull requests in the GitHub snapshot as links", () => {
+  const [{ pullRequests }] = JSON.parse(readFileSync("src/content/github/snapshot.json", "utf8"));
+  expect($('nav a[href="#recent-pull-requests"]')).toHaveLength(2);
+  const rows = $("#recent-pull-requests li a");
+  expect(rows).toHaveLength(pullRequests.length);
+  for (const [index, pr] of pullRequests.entries()) {
+    const row = rows.eq(index);
+    expect(row.attr("href")).toBe(`https://github.com/${pr.repository}/pull/${pr.number}`);
+    expect(row.text()).toContain(pr.title);
+    expect(row.text().toLowerCase()).toContain(pr.status);
+    expect(row.find("time").attr("datetime")).toBe(pr.openedAt);
+  }
+});
+
+it("keeps navigation and statistics in sync with the remaining sections", () => {
+  expect($('a[href="#open-source"]')).toHaveLength(0);
+  expect($("#stats p:last-child").map((_, el) => $(el).text()).get()).toEqual([
+    "Public repositories", "Patent", "Published articles",
+  ]);
+});
+
+it("renders the career history as crawlable content", () => {
   const entries = $("#experience [data-career-entry]");
   expect(entries).toHaveLength(3);
   expect(entries.find(".year").map((_, el) => $(el).text().trim()).get()).toEqual([
@@ -89,23 +99,24 @@ it("renders the career history and snapshot statistics as crawlable content", ()
   expect(entries.eq(1).text()).toContain("Jan 2025 – Nov 2026");
   expect(entries.eq(2).text()).toContain("Sclera");
   expect(entries.eq(2).text()).toContain("Jan 2020 – Dec 2024");
+});
 
-  const statistics = $('[data-project-stats="visible"]');
-  expect(statistics).toHaveLength(repositorySnapshot.length);
-  for (const repository of repositorySnapshot) {
-    const project = $("#projects article").filter((_index, node) =>
-      $(node).text().includes(`/ ${repository.id}`),
-    );
-    expect(project).toHaveLength(1);
-    expect(project.find('[data-project-stats="visible"]').text()).toContain(
-      `Stars${repository.stars}`,
-    );
-    expect(project.find('[data-project-stats="visible"]').text()).toContain(
-      `Forks${repository.forks}`,
-    );
-    expect(project.find('[data-project-stats="visible"]').text()).toContain(
-      `Watchers${repository.watchers}`,
-    );
+it("shows both project websites without repository counts or React Speedtest", () => {
+  const projects = $("#projects article");
+  expect(projects).toHaveLength(6);
+  expect(projects.slice(0, 2).find("h3").map((_, el) => $(el).text()).get()).toEqual([
+    "Create Typesense App", "Subtly",
+  ]);
+  expect(projects.text()).not.toMatch(/Stars|Forks|Watchers|React Speedtest/i);
+  const store = projects.eq(1).find('a[href="https://chromewebstore.google.com/detail/subtly/bmghahodmkipfeoaiifgclbpghhlcbcm"]');
+  expect(store.text()).toContain("Chrome Web Store");
+  for (const [repo, site] of [
+    ["typesense/create-typesense-app", "https://typesense.github.io/create-typesense-app/"],
+    ["Nikhiladiga/subtly", "https://getsubtly.pages.dev/"],
+  ]) {
+    const project = projects.has(`a[href="https://github.com/${repo}"]`);
+    expect(project.find(`a[href="${site}"]`)).toHaveLength(1);
+    expect(statSync(`dist${project.find("img").attr("src")}`).isFile()).toBe(true);
   }
 });
 

@@ -18,7 +18,7 @@ export const NAV_ITEMS = [
   { label: "Stack", href: "#stack" },
   { label: "Experience", href: "#experience" },
   { label: "Projects", href: "#projects" },
-  { label: "Open source", href: "#open-source" },
+  { label: "Pull requests", href: "#recent-pull-requests" },
   { label: "Patent", href: "#patent" },
   { label: "Writing", href: "#writing" },
 ] as const;

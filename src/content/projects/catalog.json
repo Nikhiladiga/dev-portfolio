@@ -2,44 +2,47 @@
   {
     "id": "create-typesense-app",
     "title": "Create Typesense App",
-    "description": "A CLI that scaffolds a complete typo-tolerant search UI with Next.js, React InstantSearch, Typesense, Docker, and seeded sample data.",
-    "repositoryUrl": "https://github.com/Nikhiladiga/create-typesense-app",
-    "demoUrl": "https://www.npmjs.com/package/create-typesense-app",
-    "technologies": ["TypeScript", "Next.js", "Typesense", "Docker"]
+    "description": "Build a typo-tolerant search UI in one command. Use sample books or connect your own Typesense server.",
+    "repositoryUrl": "https://github.com/typesense/create-typesense-app",
+    "websiteUrl": "https://typesense.github.io/create-typesense-app/",
+    "npmUrl": "https://www.npmjs.com/package/create-typesense-app",
+    "technologies": ["TypeScript", "Typesense", "InstantSearch"]
+  },
+  {
+    "id": "subtly",
+    "title": "Subtly",
+    "description": "Style subtitles as you watch in Chrome. Keep the same font, size, and position across six streaming services.",
+    "repositoryUrl": "https://github.com/Nikhiladiga/subtly",
+    "websiteUrl": "https://getsubtly.pages.dev/",
+    "chromeWebStoreUrl": "https://chromewebstore.google.com/detail/subtly/bmghahodmkipfeoaiifgclbpghhlcbcm",
+    "technologies": ["JavaScript", "Chrome", "Manifest V3"]
   },
   {
     "id": "react-wsx",
     "title": "React WSX",
-    "description": "A typed React WebSocket component with connection lifecycle callbacks and configurable automatic reconnection.",
+    "description": "A typed React component that handles WebSocket connections and automatic retries.",
     "repositoryUrl": "https://github.com/Nikhiladiga/react-wsx",
-    "demoUrl": "https://www.npmjs.com/package/react-wsx",
+    "npmUrl": "https://www.npmjs.com/package/react-wsx",
     "technologies": ["React", "TypeScript", "WebSocket", "npm"]
   },
   {
     "id": "google-street-view-clone",
     "title": "Google Street View Clone",
-    "description": "A Google Street View clone built with React and react-photo-sphere-viewer.",
+    "description": "Explore panoramic photos in a React recreation of Google Street View.",
     "repositoryUrl": "https://github.com/Nikhiladiga/google-street-view-clone",
     "technologies": ["React", "JavaScript", "react-photo-sphere-viewer"]
   },
   {
     "id": "ios-http-server",
     "title": "iOS HTTP Server",
-    "description": "A demonstration of running a lightweight HTTP server on iOS with Telegraph.",
+    "description": "Run a lightweight HTTP server inside an iOS app with Telegraph.",
     "repositoryUrl": "https://github.com/Nikhiladiga/ios-http-server",
     "technologies": ["Swift", "Telegraph", "iOS"]
   },
   {
-    "id": "react-speedtest",
-    "title": "React Speedtest",
-    "description": "A browser speed test built with React and the ndt7 JavaScript client.",
-    "repositoryUrl": "https://github.com/Nikhiladiga/react-speedtest",
-    "technologies": ["React", "JavaScript", "ndt7"]
-  },
-  {
     "id": "webkitgtk-kiosk-app",
     "title": "WebKitGTK Kiosk App",
-    "description": "A single-window kiosk application built with WebKitGTK and C++.",
+    "description": "Run a website in a single-window Linux kiosk with WebKitGTK.",
     "repositoryUrl": "https://github.com/Nikhiladiga/webkitgtk-kiosk-app",
     "technologies": ["C++", "WebKitGTK", "Linux"]
   }

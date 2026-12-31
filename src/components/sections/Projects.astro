@@ -9,9 +9,7 @@ interface Props {
 
 const { projects } = Astro.props;
 const ordered = [
-  ...projects
-    .filter((project) => project.websiteUrl)
-    .sort((a, b) => (a.showcaseOrder ?? Infinity) - (b.showcaseOrder ?? Infinity)),
+  ...projects.filter((project) => project.websiteUrl),
   ...projects.filter((project) => !project.websiteUrl),
 ];
 ---
@@ -61,6 +59,11 @@ const ordered = [
               <a href={project.repositoryUrl} target="_blank" rel="noreferrer" class="inline-flex items-center gap-1 underline decoration-2 underline-offset-4 hover:bg-primary hover:text-primary-foreground">
                 GitHub <ExternalLinkIcon /><span class="sr-only"> for {project.title}</span>
               </a>
+              {project.demoUrl && (
+                <a href={project.demoUrl} target="_blank" rel="noreferrer" class="inline-flex items-center gap-1 underline decoration-2 underline-offset-4 hover:bg-primary hover:text-primary-foreground">
+                  Live demo <ExternalLinkIcon /><span class="sr-only"> for {project.title}</span>
+                </a>
+              )}
               {project.npmUrl && (
                 <a href={project.npmUrl} target="_blank" rel="noreferrer" class="inline-flex items-center gap-1 underline decoration-2 underline-offset-4 hover:bg-primary hover:text-primary-foreground">
                   npm <ExternalLinkIcon /><span class="sr-only"> for {project.title}</span>

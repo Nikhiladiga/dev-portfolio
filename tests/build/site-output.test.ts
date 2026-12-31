@@ -101,19 +101,21 @@ it("renders the career history as crawlable content", () => {
   expect(entries.eq(2).text()).toContain("Jan 2020 – Dec 2024");
 });
 
-it("shows the three live projects first without repository counts or React Speedtest", () => {
+it("shows two featured websites and a compact Street View card with a live demo", () => {
   const projects = $("#projects article");
   expect(projects).toHaveLength(6);
-  expect(projects.slice(0, 3).find("h3").map((_, el) => $(el).text()).get()).toEqual([
-    "Create Typesense App", "Subtly", "Google Street View Clone",
+  expect(projects.slice(0, 2).find("h3").map((_, el) => $(el).text()).get()).toEqual([
+    "Create Typesense App", "Subtly",
   ]);
   expect(projects.text()).not.toMatch(/Stars|Forks|Watchers|React Speedtest/i);
+  const streetView = projects.has('a[href="https://github.com/Nikhiladiga/google-street-view-clone"]');
+  expect(streetView.find("img")).toHaveLength(0);
+  expect(streetView.find('a[href="https://nikhiladiga.github.io/google-street-view-clone/"]').text()).toContain("Live demo");
   const store = projects.eq(1).find('a[href="https://chromewebstore.google.com/detail/subtly/bmghahodmkipfeoaiifgclbpghhlcbcm"]');
   expect(store.text()).toContain("Chrome Web Store");
   for (const [repo, site] of [
     ["typesense/create-typesense-app", "https://typesense.github.io/create-typesense-app/"],
     ["Nikhiladiga/subtly", "https://getsubtly.pages.dev/"],
-    ["Nikhiladiga/google-street-view-clone", "https://nikhiladiga.github.io/google-street-view-clone/"],
   ]) {
     const project = projects.has(`a[href="https://github.com/${repo}"]`);
     expect(project.find(`a[href="${site}"]`)).toHaveLength(1);
@@ -253,8 +255,7 @@ it("ships a native theme control without framework islands", () => {
   expect($("astro-island")).toHaveLength(0);
   expect($("[data-theme-toggle]")).toHaveLength(1);
   expect($("canvas")).toHaveLength(0);
-  expect($('script[src*="three"]')).toHaveLength(0);
-  expect($("script").text()).not.toContain("three");
+  expect(html).not.toContain("three");
 });
 
 describe("articles published on this site", () => {

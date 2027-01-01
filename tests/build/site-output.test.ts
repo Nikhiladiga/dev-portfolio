@@ -1,4 +1,5 @@
-import { readFileSync, statSync } from "node:fs";
+import { globSync, readFileSync, statSync } from "node:fs";
+import { parse } from "yaml";
 import { load, type CheerioAPI } from "cheerio";
 import { beforeAll, describe, expect, it } from "vitest";
 import { buildSite } from "../helpers/build-site";
@@ -426,6 +427,8 @@ describe("articles published on this site", () => {
 
   it("lists an article's headings in a table of contents", () => {
     expect(article(".article-toc details summary").text()).toBe("On this page");
+    expect(article(".article-toc a").first().text().trim()).toBe("Enter Apple container");
+    expect(article(".article-body h3").first().text().trim()).toBe("Enter Apple container 🍏");
     const headings = article(".article-body :is(h2, h3)")
       .toArray()
       .map((node) => `#${article(node).attr("id")}`);
@@ -458,6 +461,22 @@ describe("articles published on this site", () => {
   it("leaves drafts and the template out of the build", () => {
     expect(() => statSync("dist/articles/_template/index.html")).toThrow();
     expect(readFileSync("dist/sitemap-0.xml", "utf8")).not.toContain("_template");
+    const root = "src/content/posts";
+    for (const entry of globSync("*/index.md", { cwd: root })) {
+      const slug = entry.split("/")[0];
+      const source = readFileSync(`${root}/${entry}`, "utf8");
+      if (!parse(source.split(/^---\s*$/m)[1])?.draft) continue;
+      expect(() => statSync(`dist/articles/${slug}/index.html`)).toThrow();
+      for (const file of ["index.html", "articles/index.html", "rss.xml", "sitemap-0.xml"]) {
+        expect(readFileSync("dist/" + file, "utf8")).not.toContain(`/articles/${slug}/`);
+      }
+      for (const asset of globSync(`${slug}/*.{png,jpg,jpeg,webp,gif,avif}`, { cwd: root })) {
+        const name = asset.split("/")[1];
+        if (globSync(`*/${name}`, { cwd: root }).length > 1) continue;
+        const pattern = name.replace(/\.(\w+)$/, ".*.$1");
+        expect(globSync(pattern, { cwd: "dist/_astro" })).toEqual([]);
+      }
+    }
   });
 });
 

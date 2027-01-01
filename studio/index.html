@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Writing studio</title>
+    <link rel="icon" href="/favicon.png" />
+    <link rel="stylesheet" href="/studio/style.css" />
+    <script type="module" src="/studio/client.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="group">
+        <button id="library" aria-label="Open article library" title="Articles">
+          <b>NA</b><span>Studio</span><i data-lucide="chevrons-up-down"></i>
+        </button>
+        <button id="new" title="New draft" aria-label="New draft"><i data-lucide="square-pen"></i></button>
+      </div>
+      <div class="group modes" aria-label="Editing mode">
+        <button id="write" aria-pressed="true"><i data-lucide="pen-line"></i>Write</button>
+        <button id="source" aria-pressed="false"><i data-lucide="code-xml"></i>Markdown</button>
+      </div>
+      <div class="group actions">
+        <button id="save" title="Save to disk (⌘/Ctrl S)" disabled>Saved</button>
+        <button id="details" aria-label="Article settings" title="Article settings">
+          <i data-lucide="sliders-horizontal"></i>
+        </button>
+        <button id="preview" class="primary" title="Open local article preview" aria-label="Preview">
+          <i data-lucide="eye"></i><span>Preview</span>
+        </button>
+        <button id="review" title="Review publication" aria-label="Review publication" hidden>
+          <i data-lucide="send"></i><span>Review</span>
+        </button>
+      </div>
+    </header>
+    <div id="warning" role="alert" hidden></div>
+    <div id="publication" role="status" hidden></div>
+    <main hidden>
+      <div class="meta"><span id="state"></span><span id="date"></span><span id="count"></span></div>
+      <textarea id="title" maxlength="120" rows="1" aria-label="Article title" placeholder="Title"></textarea>
+      <textarea
+        id="description"
+        maxlength="200"
+        rows="1"
+        aria-label="Article description"
+        placeholder="Add a short description"
+      ></textarea>
+      <img id="article-cover" alt="" hidden />
+      <section id="page" aria-label="Article body">
+        <button id="plus" title="Insert block" aria-label="Insert block" aria-expanded="false">
+          <i data-lucide="plus"></i>
+        </button>
+        <div id="blocks" class="menu" hidden></div>
+        <div id="editor"></div>
+      </section>
+      <div id="toolbar" role="toolbar" aria-label="Format selection" hidden></div>
+    </main>
+    <dialog id="release" aria-labelledby="release-title">
+      <div class="row">
+        <h2 id="release-title">Review publication</h2>
+        <button class="close" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <strong id="release-name"></strong>
+      <small id="release-url"></small>
+      <details>
+        <summary id="release-summary"></summary>
+        <code id="release-dir"></code>
+        <ul id="release-files"></ul>
+      </details>
+      <details>
+        <summary>Markdown and metadata</summary>
+        <pre id="release-source"></pre>
+      </details>
+      <p id="release-note"></p>
+      <p id="release-error" role="alert" hidden></p>
+      <button id="publish" class="primary" hidden>Create PR</button>
+    </dialog>
+    <dialog id="articles" aria-labelledby="library-title">
+      <div class="row">
+        <h2 id="library-title">Articles</h2>
+        <button class="close" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="row">
+        <input type="search" id="search" placeholder="Find an article" aria-label="Find an article" /><button
+          id="compose"
+          class="primary"
+        >
+          <i data-lucide="plus"></i>New draft
+        </button>
+      </div>
+      <div id="list"></div>
+      <div class="row" id="cloud-actions" hidden>
+        <button id="download">Download Markdown &amp; images</button>
+        <button id="logout">Sign out</button>
+      </div>
+      <p id="cloud-message" role="alert" hidden></p>
+    </dialog>
+    <dialog id="create" aria-labelledby="new-title">
+      <form id="new-form">
+        <div class="row">
+          <h2 id="new-title">New draft</h2>
+          <button class="close" type="button" aria-label="Close"><i data-lucide="x"></i></button>
+        </div>
+        <label
+          >Title<input
+            name="title"
+            required
+            maxlength="120"
+            placeholder="What are you writing about?"
+            autofocus
+        /></label>
+        <label
+          >Article URL<input
+            name="slug"
+            required
+            pattern="[a-z0-9]+(-[a-z0-9]+)*"
+            maxlength="150"
+            placeholder="my-article"
+        /></label>
+        <label
+          >Description<textarea
+            name="description"
+            maxlength="200"
+            rows="3"
+            placeholder="A short summary for readers"
+            required
+          ></textarea>
+        </label>
+        <p role="alert"></p>
+        <button class="primary">Create draft</button>
+      </form>
+    </dialog>
+    <dialog id="settings" aria-labelledby="settings-title">
+      <form id="settings-form">
+        <div class="row">
+          <h2 id="settings-title">Article settings</h2>
+          <button class="close" type="button" aria-label="Close"><i data-lucide="x"></i></button>
+        </div>
+        <small id="path"></small>
+        <fieldset>
+          <legend>Topics</legend>
+          <div id="topics"></div>
+        </fieldset>
+        <label>Tags<input id="tags" placeholder="Swift, Rust, iOS" /></label>
+        <small>Up to six tags, separated by commas</small>
+        <label
+          >Cover image<input
+            type="file"
+            id="cover"
+            accept="image/png,image/jpeg,image/gif,image/webp,image/avif"
+        /></label>
+        <img id="cover-preview" alt="Current cover" hidden />
+        <label>Cover alt text<input id="cover-alt" /></label>
+        <p role="alert"></p>
+        <button class="primary">Apply settings</button>
+      </form>
+    </dialog>
+    <dialog id="insert" aria-labelledby="insert-title">
+      <form id="insert-form">
+        <div class="row">
+          <h2 id="insert-title"></h2>
+          <button class="close" type="button" aria-label="Close"><i data-lucide="x"></i></button>
+        </div>
+        <label id="address">Link address<input name="url" placeholder="https://" /></label>
+        <label id="language"
+          >Language<input name="lang" placeholder="e.g. swift, js, sh" pattern="[a-zA-Z0-9_+#.\-]*"
+        /></label>
+        <div id="image-fields">
+          <label
+            >Image<input
+              type="file"
+              name="photo"
+              accept="image/png,image/jpeg,image/gif,image/webp,image/avif"
+          /></label>
+          <label>Alt text<input name="alt" /></label>
+          <label>Caption<input name="caption" /></label>
+        </div>
+        <p role="alert"></p>
+        <button class="primary">Insert</button>
+      </form>
+    </dialog>
+  </body>
+</html>

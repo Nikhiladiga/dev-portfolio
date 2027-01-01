@@ -18,7 +18,9 @@ const topDepth = Math.min(...headings.map(({ depth }) => depth));
       <ul>
         {headings.map(({ depth, slug, text }) => (
           <li>
-            <a href={`#${slug}`} class:list={{ nested: depth > topDepth }}><span>{text}</span></a>
+            <a href={`#${slug}`} class:list={{ nested: depth > topDepth }}>
+              <span>{text.replace(/\p{RGI_Emoji}/gv, "").trim()}</span>
+            </a>
           </li>
         ))}
       </ul>

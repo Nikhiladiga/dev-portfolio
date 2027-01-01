@@ -59,6 +59,26 @@ This repository holds the source code for my personal website at **[nikhiladiga.
 
 `TypeScript` · `JavaScript` · `Java` · `Python` · `React` · `Next.js` · `Astro` · `Node.js` · `Go` · `Express` · `Spring Boot` · `PostgreSQL` · `MongoDB` · `Redis` · `RabbitMQ` · `Typesense` · `Docker` · `AWS` · `GitHub Actions` · `Cloudflare Pages`
 
+## Writing locally
+
+Run `npm run dev` and open [Studio](http://localhost:4321/studio/). Click **NA Studio** to search by title or slug, or choose **New draft**. Each draft has its own folder under `src/content/posts/`.
+
+Select text to format it, use **+** to insert blocks, or paste or drop an image. **Markdown** shows the source. **Preview** opens the article in the local site layout.
+
+In **Write**, type three backticks on an empty line to start a code block. Press Enter twice after the last line of code or ⌘/Ctrl+Enter to continue writing below it. Use **+ → Code block** to specify a language for syntax highlighting.
+
+Drafts autosave to disk. For published articles, use **Save** or ⌘/Ctrl+S before previewing. Images are written immediately beside the article. If the same file changes in another editor, copy your unsaved text before reloading. The file editor only runs on localhost and never commits or publishes.
+
+## Private Studio
+
+[Production Studio](https://nikhiladiga.in/studio/) stores drafts and images in a private D1 database. It does not read the local article folders. Google sign-in is restricted to the verified owner account. Sessions last 12 hours. Choose **NA Studio → Sign out** to revoke one.
+
+**Preview** opens a private Markdown preview. **NA Studio → Download Markdown & images** saves a ZIP containing the draft and its images with `draft: true`.
+
+**Review** lists the URL, Markdown and referenced images. Only **Create PR** sends these files to GitHub. The branch and PR are immediately public. Review the checks and merge on GitHub to deploy. Saving a draft never changes a pending PR. Reopen the draft or check its status after merging. Later edits preserve the original publication date.
+
+Production uses the `STUDIO_DB` binding and [D1 schema](studio/cloud/schema.sql). The Google web client allows only `https://nikhiladiga.in`. The private GitHub App is installed only on this repository with Contents and Pull requests read/write and Actions read access. Store its PKCS#8 PEM as the production Pages secret `STUDIO_PRIVATE_KEY`. Keep the public IDs in the production Wrangler configuration. Omit `STUDIO_PUBLISH` to disable PR creation.
+
 ## Publishing articles
 
 Articles live on this site as Markdown and are syndicated to Medium, so the site holds the canonical copy.

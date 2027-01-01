@@ -5,9 +5,11 @@ export type Post = CollectionEntry<"posts">;
 
 /** Published posts, newest first. Drafts show up only in `astro dev`. */
 export async function getPublishedPosts(): Promise<Post[]> {
+  // Vitest builds the deployable site with NODE_ENV=test, where Vite also sets DEV.
+  const previewDrafts = import.meta.env.DEV && import.meta.env.MODE === "development";
   const posts = await getCollection(
     "posts",
-    ({ data }) => import.meta.env.DEV || !data.draft,
+    ({ data }) => previewDrafts || !data.draft,
   );
   return posts.sort(
     (left, right) => right.data.pubDate.getTime() - left.data.pubDate.getTime(),

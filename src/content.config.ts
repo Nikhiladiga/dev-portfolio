@@ -1,5 +1,7 @@
 import { defineCollection } from "astro:content";
 import { file, glob } from "astro/loaders";
+import { globSync, readFileSync } from "node:fs";
+import { parse } from "yaml";
 import {
   articleSchema,
   createPostSchema,
@@ -31,10 +33,22 @@ const github = defineCollection({
 // Markdown articles published on this site. Files starting with "_" (such as
 // the template) are ignored.
 const posts = defineCollection({
-  loader: glob({
-    pattern: ["**/*.md", "!**/_*.md"],
-    base: "./src/content/posts",
-  }),
+  loader: {
+    name: "portfolio-posts",
+    async load(context) {
+      const base = new URL("./src/content/posts/", context.config.root);
+      const pattern = ["**/*.md", "!**/_*.md"];
+      // Filtering pages alone still lets Astro emit a draft's images in dist/_astro.
+      if (!context.watcher) {
+        for (const entry of globSync("**/*.md", { cwd: base })) {
+          const source = readFileSync(new URL(entry, base), "utf8");
+          const header = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(source);
+          if (header && parse(header[1])?.draft === true) pattern.push("!" + entry);
+        }
+      }
+      await glob({ base, pattern }).load(context);
+    },
+  },
   schema: ({ image }) => createPostSchema(image),
 });
 

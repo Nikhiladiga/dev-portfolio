@@ -8,12 +8,15 @@
     "check": "astro check",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build:site": "astro build",
+    "build:site": "astro build && npm run build:studio",
     "build": "npm run check && npm run test && npm run build:site",
     "build:production": "node scripts/validate-production-env.mjs && npm run build",
     "deploy": "npm run build:production && wrangler pages deploy dist --project-name nikhiladiga",
     "preview": "astro preview",
-    "content:refresh": "tsx scripts/refresh-content.ts"
+    "content:refresh": "tsx scripts/refresh-content.ts",
+    "build:studio": "node studio/build.mjs",
+    "dev:studio": "npm run build:studio && npm run studio:init && wrangler pages dev dist --d1 STUDIO_DB --port 8788",
+    "studio:init": "wrangler d1 execute STUDIO_DB --config wrangler.studio.jsonc --local --file=studio/cloud/schema.sql"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.2",
@@ -34,11 +37,24 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/language-data": "^6.5.2",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
+    "@lezer/highlight": "^1.2.5",
     "@types/node": "^26.6.3",
     "cheerio": "^1.2.0",
+    "fflate": "^0.8.4",
+    "jose": "^6.3.1",
+    "lucide": "^1.98.0",
+    "markdown-it": "^15.3.0",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
+    "vite": "^6.4.6",
     "vitest": "^5.0.2",
-    "wrangler": "^4.141.0"
+    "wrangler": "^4.141.0",
+    "yaml": "^2.9.1"
   }
 }

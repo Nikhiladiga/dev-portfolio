@@ -12,7 +12,19 @@ const site = process.env.SITE_URL || "https://nikhiladiga.in";
 export default defineConfig({
   site,
   output: "static",
-  integrations: [sitemap()],
+  integrations: [
+    sitemap(),
+    {
+      name: "local-writing-studio",
+      hooks: {
+        "astro:server:setup": async ({ server, refreshContent }) => {
+          const { tsImport } = await import("tsx/esm/api");
+          const { studio } = await tsImport("./studio/server.ts", import.meta.url);
+          server.middlewares.use(studio({ refreshContent }));
+        },
+      },
+    },
+  ],
   markdown: {
     // Astro caches rendered Markdown in node_modules/.astro: after editing these
     // plugins, delete that folder so posts are rendered again.
@@ -24,5 +36,14 @@ export default defineConfig({
       transformers: [accessibleCodeColors],
     },
   },
-  vite: { plugins: [tailwindcss()] },
+  vite: {
+    plugins: [tailwindcss()],
+    // The studio HTML is served by dev middleware, outside Vite's entry scan.
+    optimizeDeps: {
+      include: [
+        "@codemirror/commands", "@codemirror/lang-markdown", "@codemirror/language",
+        "@codemirror/language-data", "@codemirror/state", "@codemirror/view", "@lezer/highlight", "lucide",
+      ],
+    },
+  },
 });

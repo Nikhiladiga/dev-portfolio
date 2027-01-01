@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "studio-local",
+  "compatibility_date": "2026-09-26",
+  "send_metrics": false,
+  "d1_databases": [
+    { "binding": "STUDIO_DB", "database_name": "studio-local", "database_id": "STUDIO_DB" }
+  ]
+}

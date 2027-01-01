@@ -3,5 +3,22 @@
   "name": "nikhiladiga",
   "pages_build_output_dir": "./dist",
   "compatibility_date": "2026-09-26",
-  "send_metrics": false
+  "send_metrics": false,
+  "env": {
+    "production": {
+      "vars": {
+        "GOOGLE_CLIENT_ID": "990472854007-lo2hqnv3hu0mmbb8bi62amhs4l7hqdeq.apps.googleusercontent.com",
+        "STUDIO_APP_ID": "6498503",
+        "STUDIO_INSTALLATION_ID": "200271474",
+        "STUDIO_PUBLISH": "enabled"
+      },
+      "d1_databases": [
+        {
+          "binding": "STUDIO_DB",
+          "database_name": "portfolio-studio",
+          "database_id": "a1a190f1-9e55-4fc3-893b-d5918d05e492"
+        }
+      ]
+    }
+  }
 }

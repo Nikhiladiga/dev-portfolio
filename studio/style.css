@@ -658,6 +658,10 @@ form .primary {
   padding: 12px;
   background: var(--wash);
 }
+#release-error,
+#publish {
+  margin-top: 18px;
+}
 #release-error {
   color: #842a14;
 }

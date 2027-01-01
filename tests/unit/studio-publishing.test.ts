@@ -196,6 +196,8 @@ it("uses an installation token scoped to the portfolio and keeps the signing key
   const { privateKey, publicKey } = await generateKeyPair("RS256", { extractable: true });
   const pem = await exportPKCS8(privateKey);
   const fake = vi.fn(async (url: string, init: RequestInit) => {
+    // Workers reject "error", and following a redirect could forward credentials.
+    expect(init.redirect).toBe("manual");
     const authorization = new Headers(init.headers).get("Authorization");
     expect(JSON.stringify(init)).not.toContain("PRIVATE KEY");
     if (url === "https://api.github.com/app/installations/123/access_tokens") {
@@ -219,6 +221,42 @@ it("uses an installation token scoped to the portfolio and keeps the signing key
       STUDIO_PRIVATE_KEY: pem,
     });
     expect((await api.rest("/pulls/42", undefined, false)).number).toBe(42);
+    fake.mockResolvedValueOnce(Response.redirect("https://example.org/", 302));
+    await expect(api.rest("/pulls/42", undefined, false)).rejects.toThrow("GitHub request failed (302)");
+    expect(fake).toHaveBeenCalledTimes(3);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it("keeps a failed PR attempt visible and lets the author retry the reviewed revision", async () => {
+  const { publishing } = await import("../../studio/publishing");
+  const elements = new Map();
+  function element(name: string) {
+    if (!elements.has(name))
+      elements.set(name, { replaceChildren() {}, append() {}, showModal() {}, close: vi.fn() });
+    return elements.get(name);
+  }
+  vi.stubGlobal("document", { getElementById: element, createElement: () => ({}) });
+  const plan = snapshot({ ...draft, id, revision: "v1" }, images);
+  const failure = { phase: "retry", message: "GitHub request failed (503)." };
+  const api = vi.fn()
+    .mockResolvedValueOnce({ plan, live: true, job: null })
+    .mockResolvedValueOnce({ job: failure })
+    .mockResolvedValueOnce({ plan, live: true, job: failure })
+    .mockResolvedValueOnce({ job: { phase: "ready", pr: 42 } });
+  try {
+    publishing({ ...draft, id, revision: "v1" }, false, api, vi.fn(), vi.fn());
+    await element("review").onclick();
+    await element("publish").onclick();
+    expect(element("release").close).not.toHaveBeenCalled();
+    expect(element("release-error")).toMatchObject({ hidden: false, textContent: failure.message });
+    expect(element("publish")).toMatchObject({ disabled: false, textContent: "Retry creating PR" });
+    await element("review").onclick();
+    expect(element("release-error").hidden).toBe(false);
+    await element("publish").onclick();
+    expect(api).toHaveBeenLastCalledWith("publish/" + id, { revision: "v1" });
+    expect(element("release").close).toHaveBeenCalledOnce();
   } finally {
     vi.unstubAllGlobals();
   }

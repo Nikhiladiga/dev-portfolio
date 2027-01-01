@@ -28,7 +28,8 @@ export async function github(env) {
   async function request(token, path, body, optional = false) {
     const result = await fetch(api + path, {
       method: body ? "POST" : "GET",
-      redirect: "error",
+      // Workers support manual redirects. The response.ok check below rejects 3xx.
+      redirect: "manual",
       headers: {
         Authorization: "Bearer " + token,
         "User-Agent": "nikhiladiga-studio",

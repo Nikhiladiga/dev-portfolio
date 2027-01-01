@@ -15,12 +15,19 @@ export function publishing(post, hosted, api, save, warn) {
   const review = $("review");
   const dialog = $("release");
   const publish = $("publish");
+  const errorText = $("release-error");
   const banner = $("publication");
   let timer;
   let generation = 0;
   review.hidden = false;
 
   const request = (action, revision = post.revision) => api(action + "/" + post.id, { revision });
+  function showRetry(message = "") {
+    errorText.textContent = message;
+    errorText.hidden = !message;
+    publish.disabled = false;
+    publish.textContent = message ? "Retry creating PR" : "Create PR";
+  }
   function display({ job }) {
     clearTimeout(timer);
     banner.hidden = !job;
@@ -87,7 +94,6 @@ export function publishing(post, hosted, api, save, warn) {
         }),
       );
       $("release-source").textContent = plan.source;
-      $("release-error").hidden = true;
       const ready =
         !job || ["retry", "closed"].includes(job.phase) || (job.phase === "published" && !job.current);
       $("release-note").textContent = !live
@@ -96,19 +102,20 @@ export function publishing(post, hosted, api, save, warn) {
           ? labels[job.phase] + ". " + job.message
           : "Creating a PR makes these files public on GitHub immediately. Your site updates when you merge the PR.";
       publish.hidden = !live || !ready;
-      publish.disabled = false;
-      publish.textContent =
-        job?.phase === "retry" ? "Retry creating PR" : "Create PR";
+      showRetry(job?.phase === "retry" ? job.message : "");
       publish.onclick = async () => {
         publish.disabled = true;
+        publish.textContent = labels.preparing;
+        errorText.hidden = true;
         generation++;
         clearTimeout(timer);
         try {
-          display(await request("publish", plan.revision));
+          const result = await request("publish", plan.revision);
+          display(result);
+          if (result.job?.phase === "retry") return showRetry(result.job.message);
           dialog.close();
         } catch (error) {
-          $("release-error").textContent = error.message;
-          $("release-error").hidden = false;
+          showRetry(error.message);
           await track();
         }
       };
